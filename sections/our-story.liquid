@@ -1,0 +1,255 @@
+{%- comment -%}
+  Section: Our story
+  File: sections/our-story.liquid
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign photo_cols = section.blocks.size | at_most: 3 | at_least: 1
+-%}
+
+<style>
+  .os-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .os-{{ section.id }} * { box-sizing: border-box; }
+
+  .os-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .os-{{ section.id }} .split {
+    display: grid;
+    grid-template-columns: {{ s.left_width }}% minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .os-{{ section.id }} .eyebrow {
+    color: {{ s.accent_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(14px, 1.53vw, 39px);
+  }
+
+  .os-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(32px, 2.93vw, 75px);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .os-{{ section.id }} .sub {
+    font-size: clamp(15px, 1.15vw, 29px);
+    line-height: 1.5;
+    color: {{ s.muted_color }};
+    margin: clamp(14px, 1.95vw, 50px) 0 0;
+  }
+
+  .os-{{ section.id }} .body {
+    font-size: clamp(15px, 1.15vw, 29px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+  }
+  .os-{{ section.id }} .body p { margin: 0; }
+  .os-{{ section.id }} .body p + p { margin-top: 1em; }
+  .os-{{ section.id }} .body a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Photos */
+  .os-{{ section.id }} .photos {
+    list-style: none;
+    margin: clamp(32px, 4.2vw, 108px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat({{ photo_cols }}, minmax(0, 1fr));
+    gap: clamp(12px, 1.6vw, 41px);
+  }
+
+  .os-{{ section.id }} .photo {
+    position: relative;
+    aspect-ratio: {{ s.photo_ratio }};
+    overflow: hidden;
+    background: {{ s.placeholder_bg }};
+  }
+  .os-{{ section.id }} .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .os-{{ section.id }} .photo--empty { border: 1px dashed {{ s.placeholder_border }}; }
+
+  .os-{{ section.id }} .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    color: #6b6b6b;
+  }
+  .os-{{ section.id }} .placeholder svg { width: clamp(28px, 2.3vw, 59px); height: clamp(28px, 2.3vw, 59px); }
+  .os-{{ section.id }} .placeholder strong {
+    font-size: clamp(16px, 1.46vw, 37px);
+    font-weight: 700;
+    color: #111111;
+  }
+  .os-{{ section.id }} .placeholder span { font-size: clamp(12px, 0.97vw, 25px); }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .os-{{ section.id }} .split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 40px; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .os-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .os-{{ section.id }} .split { grid-template-columns: 1fr; gap: 24px; }
+    .os-{{ section.id }} .photos { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="os-{{ section.id }}">
+  <div class="inner">
+    <div class="split">
+      <div class="intro">
+        {%- if s.eyebrow != blank -%}
+          <p class="eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+        {%- endif -%}
+        {%- if s.subtext != blank -%}
+          <p class="sub">{{ s.subtext | newline_to_br }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if s.text != blank -%}
+        <div class="body">{{ s.text }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="photos" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          <li class="photo{% if b.image == blank %} photo--empty{% endif %}" {{ block.shopify_attributes }}>
+            {%- if b.image != blank -%}
+              {{ b.image | image_url: width: 1600 | image_tag:
+                alt: b.image.alt | default: b.placeholder_title,
+                loading: 'lazy',
+                widths: '600, 900, 1200, 1600',
+                sizes: '(min-width: 750px) 50vw, 100vw'
+              }}
+            {%- else -%}
+              <div class="placeholder">
+                {% render 'hobby-icon', icon: 'camera', stroke: '1.5' %}
+                {%- if b.placeholder_title != blank -%}<strong>{{ b.placeholder_title }}</strong>{%- endif -%}
+                {%- if b.placeholder_text != blank -%}<span>{{ b.placeholder_text }}</span>{%- endif -%}
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Our story",
+  "tag": "section",
+  "class": "section-our-story",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 3,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our story" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Press Enter to start a new line.", "default": "Same spot.\nSame friendly\nfaces." },
+    { "type": "textarea", "id": "subtext", "label": "Text under heading", "default": "Formerly 1st and Goal Collectibles.\nAlways your local card shop." },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Story",
+     "default": "<p>Welcome to Cards 101, Canton’s hometown card shop on Hickory Flat Hwy. Our cases are stacked with sports cards, Pokémon, and trading card games—from fresh hobby boxes and retail packs to sealed products and all the supplies you need.</p><p>For years, this shop was 1st and Goal Collectibles, a Canton staple where customers knew the staff by name. When Cards 101 took over, we kept what mattered most: the people. The same familiar faces are still behind the counter.</p><p>What’s new? A fresh look, more inventory across sports and trading card games, more events, and more ways to buy and sell. Opening your first pack? Chasing a grail? Finishing a set you started in 1995? We’re here for all of it.</p>"
+    },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "left_width", "label": "Heading column width (desktop)", "min": 30, "max": 60, "step": 1, "unit": "%", "default": 44 },
+    {
+      "type": "select", "id": "photo_ratio", "label": "Photo shape",
+      "options": [
+        { "value": "4 / 3", "label": "Landscape" },
+        { "value": "16 / 9", "label": "Wide" },
+        { "value": "11 / 6", "label": "Extra wide" }
+      ],
+      "default": "11 / 6"
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "accent_color", "label": "Eyebrow", "default": "#fb0101" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#111111" },
+    { "type": "color", "id": "muted_color", "label": "Text under heading", "default": "#6b6b6b" },
+    { "type": "color", "id": "text_color", "label": "Story text", "default": "#222222" },
+    { "type": "color", "id": "placeholder_bg", "label": "Photo placeholder", "default": "#f4f4f2" },
+    { "type": "color", "id": "placeholder_border", "label": "Photo placeholder border", "default": "#dddddd" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 40 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "placeholder_title", "label": "Placeholder title", "default": "The shop & card cases", "info": "Shown until a photo is added. Also used as the photo description for screen readers." },
+        { "type": "text", "id": "placeholder_text", "label": "Placeholder text", "default": "Professional shop photography" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our story",
+      "blocks": [
+        { "type": "photo", "settings": { "placeholder_title": "The shop & card cases" } },
+        { "type": "photo", "settings": { "placeholder_title": "The team & our community" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

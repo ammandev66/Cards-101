@@ -1,0 +1,346 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign phone_digits = s.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.'
+-%}
+
+<style>
+  .vs-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .vs-{{ section.id }} * { box-sizing: border-box; }
+
+  .vs-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .vs-{{ section.id }} .eyebrow {
+    color: {{ s.eyebrow_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(12px, 1.1vw, 28px);
+  }
+
+  .vs-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(32px, 3.19vw, 82px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .vs-{{ section.id }} .text {
+    font-size: clamp(15px, 1.11vw, 28px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+    margin: clamp(10px, 0.97vw, 25px) 0 0;
+  }
+
+  .vs-{{ section.id }} .body {
+    display: grid;
+    grid-template-columns: {{ s.image_width }}% minmax(0, 1fr);
+    gap: clamp(28px, 3.06vw, 78px);
+    align-items: start;
+    margin-top: clamp(28px, 2.85vw, 73px);
+  }
+
+  /* Photo */
+  .vs-{{ section.id }} .photo {
+    position: relative;
+    aspect-ratio: {{ s.image_ratio }};
+    overflow: hidden;
+    background: {{ s.placeholder_bg }};
+  }
+  .vs-{{ section.id }} .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .vs-{{ section.id }} .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    color: #6b6b6b;
+  }
+  .vs-{{ section.id }} .placeholder svg { width: clamp(28px, 2.3vw, 59px); height: clamp(28px, 2.3vw, 59px); }
+  .vs-{{ section.id }} .placeholder strong {
+    font-size: clamp(16px, 1.46vw, 37px);
+    font-weight: 700;
+    color: #111111;
+  }
+  .vs-{{ section.id }} .placeholder span { font-size: clamp(12px, 0.97vw, 25px); }
+
+  /* Details */
+  .vs-{{ section.id }} .city {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(22px, 1.95vw, 50px);
+    line-height: 1.15;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: {{ s.heading_color }};
+    margin: clamp(4px, 0.8vw, 20px) 0 clamp(14px, 1.4vw, 36px);
+  }
+  .vs-{{ section.id }} .address {
+    font-size: clamp(16px, 1.32vw, 34px);
+    line-height: 1.45;
+    color: {{ s.heading_color }};
+    margin: 0 0 clamp(14px, 1.4vw, 36px);
+  }
+  .vs-{{ section.id }} .label {
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: {{ s.heading_color }};
+    margin: 0 0 clamp(10px, 1vw, 26px);
+  }
+  .vs-{{ section.id }} .hours {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    column-gap: clamp(16px, 1.25vw, 32px);
+    row-gap: 2px;
+    margin: 0 0 clamp(16px, 1.53vw, 39px);
+    font-size: clamp(14px, 1.04vw, 27px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+  }
+  .vs-{{ section.id }} .hours dt,
+  .vs-{{ section.id }} .hours dd { margin: 0; }
+  .vs-{{ section.id }} .phone,
+  .vs-{{ section.id }} .email {
+    display: inline-block;
+    font-size: clamp(15px, 1.11vw, 28px);
+    line-height: 1.4;
+    color: {{ s.heading_color }};
+    text-decoration: none;
+  }
+  .vs-{{ section.id }} .phone { font-weight: 700; margin-bottom: clamp(10px, 1.04vw, 27px); }
+  .vs-{{ section.id }} .email { margin-bottom: clamp(16px, 1.25vw, 32px); }
+  .vs-{{ section.id }} .phone:hover,
+  .vs-{{ section.id }} .email:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .vs-{{ section.id }} .contact { display: flex; flex-direction: column; align-items: flex-start; }
+
+  .vs-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 4.2vw, 108px);
+    min-width: clamp(240px, 17.4vw, 445px);
+    min-height: clamp(48px, 3.4vw, 87px);
+    padding: 0 clamp(16px, 1.39vw, 36px);
+    background: {{ s.btn_bg }};
+    color: {{ s.btn_text }};
+    font-size: clamp(14px, 1.04vw, 27px);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .vs-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    transition: translate .25s ease;
+  }
+  .vs-{{ section.id }} .btn:hover { background: {{ s.accent_color }}; color: #ffffff; }
+  .vs-{{ section.id }} .btn:hover svg { translate: 4px 0; }
+  .vs-{{ section.id }} .btn:focus-visible,
+  .vs-{{ section.id }} .phone:focus-visible,
+  .vs-{{ section.id }} .email:focus-visible { outline: 2px solid {{ s.accent_color }}; outline-offset: 3px; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .vs-{{ section.id }} .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .vs-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .vs-{{ section.id }} .body { grid-template-columns: 1fr; }
+    .vs-{{ section.id }} .btn { width: 100%; }
+    .vs-{{ section.id }} .contact { align-items: stretch; }
+  }
+</style>
+
+<div class="vs-{{ section.id }}">
+  <div class="inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="eyebrow">{{ s.eyebrow }}</p>
+    {%- endif -%}
+    {%- if s.heading != blank -%}
+      <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+    {%- endif -%}
+    {%- if s.text != blank -%}
+      <p class="text">{{ s.text | newline_to_br }}</p>
+    {%- endif -%}
+
+    <div class="body">
+      <div class="photo">
+        {%- if s.image != blank -%}
+          {{ s.image | image_url: width: 1600 | image_tag:
+            alt: s.image.alt | default: s.city,
+            loading: 'lazy',
+            widths: '600, 900, 1200, 1600',
+            sizes: '(min-width: 750px) 50vw, 100vw'
+          }}
+        {%- else -%}
+          <div class="placeholder">
+            {% render 'hobby-icon', icon: 'camera', stroke: '1.5' %}
+            <strong>{{ s.placeholder_title }}</strong>
+            <span>{{ s.placeholder_text }}</span>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="vs-details">
+        {%- if s.city != blank -%}
+          <h3 class="city">{{ s.city }}</h3>
+        {%- endif -%}
+        {%- if s.address != blank -%}
+          <p class="address">{{ s.address | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          {%- if s.hours_label != blank -%}
+            <p class="label">{{ s.hours_label }}</p>
+          {%- endif -%}
+          <dl class="hours">
+            {%- for block in section.blocks -%}
+              <dt {{ block.shopify_attributes }}>{{ block.settings.days }}</dt>
+              <dd>{{ block.settings.time }}</dd>
+            {%- endfor -%}
+          </dl>
+        {%- endif -%}
+
+        <div class="contact">
+          {%- if s.phone != blank -%}
+            <a class="phone" href="tel:{{ phone_digits }}">{{ s.phone }}</a>
+          {%- endif -%}
+          {%- if s.email != blank -%}
+            <a class="email" href="mailto:{{ s.email }}">{{ s.email }}</a>
+          {%- endif -%}
+          {%- if s.btn_label != blank -%}
+            <a class="btn" {% if s.btn_link != blank %}href="{{ s.btn_link }}" target="_blank" rel="noopener"{% endif %}>
+              {{ s.btn_label }}
+              {%- if s.btn_link != blank -%}<span class="visually-hidden"> (opens in a new tab)</span>{%- endif -%}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Come by the shop",
+  "tag": "section",
+  "class": "section-visit-shop",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 7,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Come by the shop" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Your people. Your card shop." },
+    {
+  "type": "textarea",
+  "id": "text",
+  "label": "Text",
+  "default": "Trade nights and release-day excitement. Beginners and families always welcome."
+},
+
+    { "type": "header", "content": "Shop photo" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "placeholder_title", "label": "Placeholder title", "default": "Exterior shop photo", "info": "Shown until a photo is added." },
+    { "type": "text", "id": "placeholder_text", "label": "Placeholder text", "default": "Professional shop photography" },
+    { "type": "range", "id": "image_width", "label": "Photo width (desktop)", "min": 35, "max": 65, "step": 1, "unit": "%", "default": 49 },
+    {
+      "type": "select", "id": "image_ratio", "label": "Photo shape",
+      "options": [
+        { "value": "4 / 3", "label": "Landscape" },
+        { "value": "8 / 5", "label": "Wide" },
+        { "value": "16 / 9", "label": "Extra wide" }
+      ],
+      "default": "8 / 5"
+    },
+
+    { "type": "header", "content": "Location" },
+    { "type": "text", "id": "city", "label": "City", "default": "Canton, GA" },
+    { "type": "textarea", "id": "address", "label": "Address", "default": "6109 Hickory Flat Hwy\nCanton, GA 30115" },
+    { "type": "text", "id": "hours_label", "label": "Hours label", "default": "Shop hours", "info": "Add one Hours block per line." },
+    { "type": "text", "id": "phone", "label": "Phone", "default": "(770) 704-5813" },
+    { "type": "text", "id": "email", "label": "Email", "default": "info@cards101.com" },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Get directions" },
+    { "type": "url", "id": "btn_link", "label": "Button link", "info": "Paste the Google Maps link." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#ffffff" },
+    { "type": "color", "id": "heading_color", "label": "Headings and details", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Muted text", "default": "#b5b5b5" },
+    { "type": "color", "id": "placeholder_bg", "label": "Photo placeholder", "default": "#f4f4f2" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#ffffff" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#000000" },
+    { "type": "color", "id": "accent_color", "label": "Button hover (red)", "default": "#fb0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 64 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "hours",
+      "name": "Hours",
+      "settings": [
+        { "type": "text", "id": "days", "label": "Days", "default": "Tuesday–Saturday" },
+        { "type": "text", "id": "time", "label": "Time", "default": "11am–7pm" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Come by the shop",
+      "blocks": [
+        { "type": "hours", "settings": { "days": "Tuesday–Saturday", "time": "11am–7pm" } },
+        { "type": "hours", "settings": { "days": "Sunday", "time": "12pm–6pm" } },
+        { "type": "hours", "settings": { "days": "Monday", "time": "Closed" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

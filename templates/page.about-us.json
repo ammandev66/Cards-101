@@ -1,0 +1,467 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "t:names.title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {
+            "text_color": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "page-content"
+      ],
+      "disabled": true,
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    },
+    "breadcrumbs_j9fBmz": {
+      "type": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "settings": {
+        "home_label": "Home",
+        "collections_label": "Collections",
+        "search_label": "Search",
+        "cart_label": "Cart",
+        "separator": "/",
+        "font_size": 14,
+        "bg_color": "#ffffff",
+        "text_color": "#6e6e6e",
+        "hover_color": "#000000",
+        "current_color": "#6e6e6e",
+        "separator_color": "#6e6e6e",
+        "show_on_mobile": true,
+        "padding_top": 36,
+        "padding_bottom": 26,
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 16
+      }
+    },
+    "about_hero_CzQaGe": {
+      "type": "about-hero",
+      "custom_css": [
+        "@media (max-width: 880px) {.bg-img {display: none; }}"
+      ],
+      "name": "About hero",
+      "settings": {
+        "eyebrow": "About Cards 101",
+        "heading": "Canton’s\nhometown\ncard shop.",
+        "heading_accent": "",
+        "text": "Sports cards, Pokémon & TCG on Hickory Flat Hwy. From your first pack to your next grail, you’ll find your people here.",
+        "btn1_label": "Explore the cards",
+        "btn1_link": "shopify://collections/all-cards",
+        "btn2_label": "Visit our shop",
+        "btn2_link": "https://www.google.com/search?q=6109+Hickory+Flat+Hwy,+Canton,+GA+30115,+USA&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=40&source=sh/x/loc/geo/m1/1&kgs=57a37e65dcd468e3&utm_source=epsd1,esd2e,rimspwouoe,sdpie,sh/x/loc/geo/m1/1",
+        "bg_desktop": "shopify://shop_images/About_hero.png",
+        "bg_overflow_top": 9,
+        "bg_overflow_bottom": 9,
+        "bg_overflow_top_mobile": 9,
+        "bg_overflow_bottom_mobile": 9,
+        "match_image_height": true,
+        "bg_position": "right center",
+        "overlay_color": "#000000",
+        "overlay_opacity": 0,
+        "image_width": 45,
+        "image_offset_right": 0,
+        "overflow_top": 50,
+        "overflow_bottom": 54,
+        "show_image_mobile": true,
+        "bg_color": "#080808",
+        "eyebrow_color": "#fb0101",
+        "heading_color": "#ffffff",
+        "text_color": "#ffffff",
+        "accent_color": "#fb0101",
+        "btn1_text": "#ffffff",
+        "btn2_bg": "#ffffff",
+        "btn2_text": "#000000",
+        "padding_top": 68,
+        "padding_bottom": 68,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "our_story_c101": {
+      "type": "our-story",
+      "blocks": {
+        "photo_shop": {
+          "type": "photo",
+          "disabled": true,
+          "settings": {
+            "placeholder_title": "The shop & card cases",
+            "placeholder_text": "Professional shop photography"
+          }
+        },
+        "photo_team": {
+          "type": "photo",
+          "disabled": true,
+          "settings": {
+            "placeholder_title": "The team & our community",
+            "placeholder_text": "Professional shop photography"
+          }
+        }
+      },
+      "block_order": [
+        "photo_shop",
+        "photo_team"
+      ],
+      "name": "Our story",
+      "settings": {
+        "eyebrow": "Our story",
+        "heading": "Same spot.\nSame friendly\nfaces.",
+        "subtext": "Formerly 1st and Goal Collectibles.\nAlways your local card shop.",
+ "text": "<p>Welcome to Cards 101, Canton’s hometown card shop on Hickory Flat Hwy. Our cases are stacked with sports cards, Pokémon, and trading card games, from fresh hobby boxes and retail packs to sealed products and all the supplies you need.</p><p>For years, this shop was 1st and Goal Collectibles, a Canton staple where customers knew the staff by name. When Cards 101 took over, we kept what mattered most: the people. The same familiar faces are still behind the counter.</p><p>What’s new? A fresh look, more inventory across sports and trading card games, more events, and more ways to buy and sell. Opening your first pack? Chasing a grail? Finishing a set you started in 1995? We’re here for all of it.</p>",
+        "left_width": 44,
+        "photo_ratio": "11 / 6",
+        "bg_color": "#ffffff",
+        "accent_color": "#fb0101",
+        "heading_color": "#111111",
+        "muted_color": "#6b6b6b",
+        "text_color": "#222222",
+        "placeholder_bg": "#f4f4f2",
+        "placeholder_border": "#dddddd",
+        "padding_top": 72,
+        "padding_bottom": 40,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 32
+      }
+    },
+    "our_mission_c101": {
+      "type": "our-mission",
+      "name": "Our mission",
+      "settings": {
+        "eyebrow": "Our mission",
+        "statement": "To help every collector find their next favorite card, whether it’s their first pack or their thousandth, with great product, fair offers, and a team that loves to talk cards.",
+        "statement_size": 31,
+        "max_width": 92,
+        "bg_color": "#fb0101",
+        "eyebrow_color": "#ffffff",
+        "text_color": "#ffffff",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 44,
+        "padding_bottom_mobile": 44
+      }
+    },
+    "feature_cards_x9hrzX": {
+      "type": "feature-cards",
+      "blocks": {
+        "card_stand_1": {
+          "type": "card",
+          "settings": {
+            "icon": "none",
+            "title": "Every collector matters.",
+            "text": "<p>We treat someone spending $5 the same as someone spending $5,000.</p>"
+          }
+        },
+        "card_stand_2": {
+          "type": "card",
+          "settings": {
+            "icon": "none",
+            "title": "Every question is welcome.",
+            "text": "<p>No eye rolls and no jargon. We explain things in plain words and help people spend their money well.</p>"
+          }
+        },
+        "card_stand_3": {
+          "type": "card",
+          "settings": {
+            "icon": "none",
+            "title": "Fair and transparent.",
+            "text": "<p>Our offers come from real sales data, and our pricing doesn’t change based on who’s at the counter.</p>"
+          }
+        },
+        "card_stand_4": {
+          "type": "card",
+          "settings": {
+            "icon": "none",
+            "title": "Know them by name.",
+            "text": "<p>Regulars should feel like they’re walking into their living room, and first-timers should leave planning their next visit.</p>"
+          }
+        },
+        "card_stand_5": {
+          "type": "card",
+          "settings": {
+            "icon": "none",
+            "title": "Protect the hobby.",
+            "text": "<p>Every card is checked in hand before we buy or sell it. If we’re not sure, we don’t buy it.</p>"
+          }
+        },
+        "card_stand_6": {
+          "type": "card",
+          "settings": {
+            "icon": "none",
+            "title": "Make it fun.",
+            "text": "<p>Pack rips, trade nights, and big pulls are why we’re all here. When a customer hits, we celebrate like it’s our own pull.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_stand_1",
+        "card_stand_2",
+        "card_stand_3",
+        "card_stand_4",
+        "card_stand_5",
+        "card_stand_6"
+      ],
+      "name": "What we stand for",
+      "settings": {
+        "eyebrow": "What we stand for",
+        "heading": "Good cards. Good people.",
+        "subtext": "The standards every Cards 101 team member works by.",
+        "columns_desktop": 3,
+        "card_min_height": 230,
+        "row_gap": 26,
+        "bg_color": "#ffffff",
+        "eyebrow_color": "#fb0101",
+        "heading_color": "#000000",
+        "text_color": "#6b6b6b",
+        "card_bg": "#f4f4f2",
+        "icon_color": "#fb0101",
+        "padding_top": 40,
+        "padding_bottom": 72,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "sell_your_cards_cVXrMf": {
+      "type": "sell-your-cards",
+      "blocks": {
+        "check_Vc8tUT": {
+          "type": "check",
+          "settings": {
+            "text": "Free evaluations"
+          }
+        },
+        "check_TtGCqj": {
+          "type": "check",
+          "settings": {
+            "text": "Cash or store credit"
+          }
+        },
+        "check_FiV36f": {
+          "type": "check",
+          "settings": {
+            "text": "Offers based on real sales"
+          }
+        }
+      },
+      "block_order": [
+        "check_Vc8tUT",
+        "check_TtGCqj",
+        "check_FiV36f"
+      ],
+      "name": "Sell your cards",
+      "settings": {
+        "card_heading_text": "Buy.\nSell.\nTrade.",
+        "card_caption_text": "Keep the hobby moving.",
+        "icon": "shopify://shop_images/Official_Cards_101_brand_mark.svg",
+        "icon_width": 41,
+        "icon_right": 0,
+        "icon_bottom": 0,
+        "icon_opacity": 100,
+        "eyebrow": "WE’RE BUYING",
+        "heading": "Got cards?\nLet’s talk.",
+        "text": "One card or a whole collection. We’ll go through it with you, card by card, and make a fair offer on the spot.",
+        "btn_label": "Get a Free Evaluation",
+        "btn_link": "shopify://pages/free-evaluation",
+        "bg_color": "#f5f5f3",
+        "heading_color": "#000000",
+        "text_color": "#6e6e6e",
+        "accent_color": "#fb0101",
+        "btn_bg": "#000000",
+        "btn_text": "#ffffff",
+        "card_bg": "#fb0101",
+        "card_heading": "#ffffff",
+        "card_caption": "#000000",
+        "padding_top": 112,
+        "padding_bottom": 96,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "visit_shop_HCM8zJ": {
+      "type": "visit-shop",
+      "blocks": {
+        "hours_CNeanh": {
+          "type": "hours",
+          "settings": {
+            "days": "Tuesday to Saturday",
+            "time": "11am to 7pm"
+          }
+        },
+        "hours_rcRFzd": {
+          "type": "hours",
+          "settings": {
+            "days": "Sunday",
+            "time": "12pm to 6pm"
+          }
+        },
+        "hours_YDAP8b": {
+          "type": "hours",
+          "settings": {
+            "days": "Monday",
+            "time": "Closed"
+          }
+        }
+      },
+      "block_order": [
+        "hours_CNeanh",
+        "hours_rcRFzd",
+        "hours_YDAP8b"
+      ],
+      "name": "Come by the shop",
+      "settings": {
+        "eyebrow": "Come by the shop",
+        "heading": "Your people. Your card shop.",
+        "text": "Trade nights, release days, and Pokémon league. Families and first-timers always welcome.",
+        "image": "shopify://shop_images/Cards_101_Store_Front.jpg",
+        "placeholder_title": "Exterior shop photo",
+        "placeholder_text": "Professional shop photography",
+        "image_width": 49,
+        "image_ratio": "8 / 5",
+        "city": "Canton, GA 30115",
+        "address": "6109 Hickory Flat Hwy, \nSte 150, Canton, GA 30115",
+        "hours_label": "Shop hours",
+        "phone": "(770) 704-5813",
+        "email": "info@cards101.com",
+        "btn_label": "Get Directions",
+        "btn_link": "https://maps.app.goo.gl/dm1SqxAPVXnPwXaWA",
+        "bg_color": "#000000",
+        "eyebrow_color": "#ffffff",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "placeholder_bg": "#f4f4f2",
+        "btn_bg": "#ffffff",
+        "btn_text": "#000000",
+        "accent_color": "#fb0101",
+        "padding_top": 72,
+        "padding_bottom": 64,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "text_with_buttons_DqB3HU": {
+      "type": "text-with-buttons",
+      "blocks": {
+        "button_WGcw4P": {
+          "type": "button",
+          "settings": {
+            "label": "Follow on Instagram",
+            "link": "https://www.instagram.com/shopcards101/",
+            "style": "dark",
+            "new_tab": true
+          }
+        },
+        "button_M8KqbQ": {
+          "type": "button",
+          "settings": {
+            "label": "Find us on Facebook",
+            "link": "https://www.facebook.com/ShopCards101/",
+            "style": "dark",
+            "new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "button_WGcw4P",
+        "button_M8KqbQ"
+      ],
+      "name": "The hobby keeps going",
+      "settings": {
+        "eyebrow": "The hobby keeps going",
+        "heading": "Big pulls happen here. \nSee them first.",
+        "text": "Pack rips, trade nights, and what’s happening in the shop. Follow Cards 101 on Instagram and Facebook.",
+        "icon": "none",
+        "right_width": 37,
+        "vertical_align": "start",
+        "heading_size": 39,
+        "bg_color": "#f5f5f3",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "accent_color": "#fb0101",
+        "icon_color": "#fb0101",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "hobby_loop_FtrYyC": {
+      "type": "hobby-loop",
+      "name": "Hobby loop (newsletter)",
+      "settings": {
+        "eyebrow": "JOIN THE NEWSLETTER",
+        "heading": "NEVER MISS A DROP.",
+        "text": "New arrivals, preorders, and events, straight to your inbox.",
+        "placeholder": "Enter your email address",
+        "btn_label": "Count me in",
+        "disclaimer": "By subscribing, you agree to receive marketing emails. Unsubscribe anytime.",
+        "success_message": "You're in. Watch your inbox for good cards and great mail.",
+        "bg_color": "#fb0101",
+        "text_color": "{{ settings.color_palette.background }}",
+        "field_bg": "#ffffff",
+        "btn_bg": "#000000",
+        "btn_text": "#ffffff",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "main",
+    "breadcrumbs_j9fBmz",
+    "about_hero_CzQaGe",
+    "our_story_c101",
+    "our_mission_c101",
+    "feature_cards_x9hrzX",
+    "sell_your_cards_cVXrMf",
+    "visit_shop_HCM8zJ",
+    "text_with_buttons_DqB3HU",
+    "hobby_loop_FtrYyC"
+  ]
+}

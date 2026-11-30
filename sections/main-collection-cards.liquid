@@ -1,0 +1,1450 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign heading = s.heading | replace: '[collection]', collection.title
+
+  assign has_filters = false
+  if s.enable_filtering and collection.filters.size > 0
+    assign has_filters = true
+  endif
+
+  assign active_count = 0
+  for filter in collection.filters
+    case filter.type
+      when 'price_range'
+        if filter.min_value.value != null or filter.max_value.value != null
+          assign active_count = active_count | plus: 1
+        endif
+      when 'boolean'
+        if filter.active_values[0].value
+          assign active_count = active_count | plus: 1
+        endif
+      else
+        assign active_count = active_count | plus: filter.active_values.size
+    endcase
+  endfor
+
+  assign clear_url = collection.url | append: '?sort_by=' | append: sort_by
+  assign form_id = 'C101Filters-' | append: section.id
+  assign drawer_id = 'C101Drawer-' | append: section.id
+  assign total = collection.products_count
+ assign total_number = total | plus: 0
+  if total_number == 1
+    assign count_text = s.count_text_one | default: '[count] product' | replace: '[count]', total
+  else
+    assign count_text = s.count_text | replace: '[count]', total
+  endif
+-%}
+
+<c101-collection
+  class="c101-col c101-col-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-url="{{ collection.url }}"
+  style="
+    --c101-bg: {{ s.bg_color }};
+    --c101-heading: {{ s.heading_color }};
+    --c101-text: {{ s.text_color }};
+    --c101-border: {{ s.border_color }};
+    --c101-accent: {{ s.accent_color }};
+    --c101-panel: {{ s.panel_bg }};
+    --c101-speed: {{ s.hover_speed }}s;
+    --c101-media-ratio: {{ s.media_ratio }};
+    --c101-cols: {{ s.columns_desktop }};
+    --c101-pt: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    --c101-pb: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    --c101-pt-m: {{ s.padding_top_mobile }}px;
+    --c101-pb-m: {{ s.padding_bottom_mobile }}px;
+  "
+>
+  <div class="c101-col__inner">
+
+    {%- comment -%} Toolbar: heading, product count, sorting {%- endcomment -%}
+    <div class="c101-col__toolbar">
+      {%- if heading != blank -%}
+        <h1 class="c101-col__heading">{{ heading }}</h1>
+      {%- endif -%}
+
+      <p class="c101-col__count" data-c101-count role="status">{{ count_text }}</p>
+
+      <div class="c101-col__controls">
+        {%- if has_filters -%}
+          <button
+            type="button"
+            class="c101-col__filter-toggle"
+            aria-controls="{{ drawer_id }}"
+            aria-expanded="false"
+            data-c101-open
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+            <span>{{ s.filters_label }}</span>
+            <span class="c101-col__filter-badge" data-c101-badge {% if active_count == 0 %}hidden{% endif %}>{{ active_count }}</span>
+          </button>
+        {%- endif -%}
+
+        {%- if s.enable_sorting -%}
+      <label class="c101-col__sort">
+  <span class="c101-col__sort-text">{{ s.sort_label }}:</span>
+  <select name="sort_by" form="{{ form_id }}" data-c101-sort>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>
+                 {{ option.name }}
+                </option>
+              {%- endfor -%}
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+          </label>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="c101-col__layout{% unless has_filters %} c101-col__layout--no-filters{% endunless %}">
+
+      {%- if has_filters -%}
+        {%- comment -%} Sidebar on desktop, slide-in drawer on mobile {%- endcomment -%}
+        <aside
+          class="c101-col__sidebar"
+          id="{{ drawer_id }}"
+          aria-label="{{ s.filters_label | escape }}"
+          data-c101-drawer
+        >
+          <div class="c101-col__drawer-head">
+            <p class="c101-col__drawer-title">{{ s.filters_label }}</p>
+            <button type="button" class="c101-col__drawer-close" data-c101-close aria-label="{{ 'actions.close' | t }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+
+          <form id="{{ form_id }}" action="{{ collection.url }}" method="get" data-c101-form>
+            <div data-c101-filters>
+              <div class="c101-col__filters-head">
+                <p class="c101-col__filters-title">{{ s.filters_label }}</p>
+                {%- if active_count > 0 -%}
+                  <a class="c101-col__clear" href="{{ clear_url }}" data-c101-link>{{ s.clear_label }}</a>
+                {%- endif -%}
+              </div>
+
+              {%- for filter in collection.filters -%}
+                {%- assign group_id = 'C101Group-' | append: section.id | append: '-' | append: forloop.index -%}
+
+                {%- case filter.type -%}
+                  {%- when 'price_range' -%}
+                    {%- liquid
+                      assign range_max = filter.range_max | divided_by: 100.0 | ceil
+                      if range_max < 1
+                        assign range_max = 1
+                      endif
+                      assign cur_min = 0
+                      assign cur_max = range_max
+                      if filter.min_value.value != null
+                        assign cur_min = filter.min_value.value | divided_by: 100.0 | floor
+                      endif
+                      if filter.max_value.value != null
+                        assign cur_max = filter.max_value.value | divided_by: 100.0 | ceil
+                      endif
+                      assign currency_symbol = localization.country.currency.symbol | default: '$'
+                    -%}
+                    <details class="c101-col__group" id="{{ group_id }}" open>
+                      <summary class="c101-col__group-head">
+                        <span>{{ filter.label }}</span>
+                        <span class="c101-col__group-icon" aria-hidden="true"></span>
+                      </summary>
+                      <div class="c101-col__group-body">
+                        {%- if s.price_hint != blank -%}
+                          <p class="c101-col__price-hint">{{ s.price_hint }}</p>
+                        {%- endif -%}
+
+                        <c101-price-range
+                          class="c101-col__price"
+                          data-max="{{ range_max }}"
+                        >
+                          <div class="c101-col__price-boxes">
+                            <label class="c101-col__price-box">
+                              <span class="visually-hidden">{{ s.price_min_label }}</span>
+                              <span aria-hidden="true">{{ currency_symbol }}</span>
+                              <input
+                                type="number"
+                                inputmode="numeric"
+                                min="0"
+                                max="{{ range_max }}"
+                                step="1"
+                                name="{{ filter.min_value.param_name }}"
+                                value="{{ cur_min }}"
+                                data-c101-min
+                              >
+                            </label>
+                            <label class="c101-col__price-box">
+                              <span class="visually-hidden">{{ s.price_max_label }}</span>
+                              <span aria-hidden="true">{{ currency_symbol }}</span>
+                              <input
+                                type="number"
+                                inputmode="numeric"
+                                min="0"
+                                max="{{ range_max }}"
+                                step="1"
+                                name="{{ filter.max_value.param_name }}"
+                                value="{{ cur_max }}"
+                                data-c101-max
+                              >
+                              <span class="c101-col__price-plus" aria-hidden="true">+</span>
+                            </label>
+                          </div>
+
+                          <div class="c101-col__slider">
+                            <div class="c101-col__slider-track" aria-hidden="true"><span data-c101-fill></span></div>
+                            <input type="range" min="0" max="{{ range_max }}" step="1" value="{{ cur_min }}" aria-label="{{ s.price_min_label | escape }}" data-c101-range-min>
+                            <input type="range" min="0" max="{{ range_max }}" step="1" value="{{ cur_max }}" aria-label="{{ s.price_max_label | escape }}" data-c101-range-max>
+                          </div>
+                        </c101-price-range>
+                      </div>
+                    </details>
+
+                  {%- when 'boolean' -%}
+                    {%- assign true_value = filter.true_value -%}
+                    <details class="c101-col__group" id="{{ group_id }}" open>
+                      <summary class="c101-col__group-head">
+                        <span>{{ filter.label }}</span>
+                        <span class="c101-col__group-icon" aria-hidden="true"></span>
+                      </summary>
+                      <div class="c101-col__group-body">
+                        <label class="c101-col__option">
+                          <input
+                            type="checkbox"
+                            name="{{ true_value.param_name }}"
+                            value="{{ true_value.value }}"
+                            {% if true_value.active %}checked{% endif %}
+                            {% if true_value.count == 0 and true_value.active == false %}disabled{% endif %}
+                          >
+                          <span class="c101-col__check" aria-hidden="true"></span>
+                          <span class="c101-col__option-label">{{ true_value.label }}</span>
+                        </label>
+                      </div>
+                    </details>
+
+                  {%- else -%}
+                    <details class="c101-col__group" id="{{ group_id }}" open>
+                      <summary class="c101-col__group-head">
+                        <span>{{ filter.label }}</span>
+                        <span class="c101-col__group-icon" aria-hidden="true"></span>
+                      </summary>
+                      <div class="c101-col__group-body">
+                        <ul class="c101-col__options" role="list">
+                          {%- for value in filter.values -%}
+                            {%- assign option_id = group_id | append: '-' | append: forloop.index -%}
+                            <li>
+                              <label class="c101-col__option{% if value.count == 0 and value.active == false %} is-disabled{% endif %}" for="{{ option_id }}">
+                                <input
+                                  type="checkbox"
+                                  id="{{ option_id }}"
+                                  name="{{ value.param_name }}"
+                                  value="{{ value.value }}"
+                                  {% if value.active %}checked{% endif %}
+                                  {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                                >
+                                <span class="c101-col__check" aria-hidden="true"></span>
+                                <span class="c101-col__option-label">{{ value.label }}</span>
+                                {%- if s.show_counts -%}
+                                  <span class="c101-col__option-count">({{ value.count }})</span>
+                                {%- endif -%}
+                              </label>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      </div>
+                    </details>
+                {%- endcase -%}
+              {%- endfor -%}
+
+              <div class="c101-col__drawer-foot">
+                {%- if active_count > 0 -%}
+                  <a class="c101-col__drawer-clear" href="{{ clear_url }}" data-c101-link>{{ s.clear_label }}</a>
+                {%- endif -%}
+                <button type="button" class="c101-col__drawer-apply" data-c101-close>
+                  {{ s.show_results_label | replace: '[count]', total }}
+                </button>
+              </div>
+            </div>
+
+            <noscript>
+              <button type="submit" class="c101-col__drawer-apply">{{ s.show_results_label | replace: '[count]', total }}</button>
+            </noscript>
+          </form>
+        </aside>
+        <div class="c101-col__backdrop" data-c101-close hidden></div>
+      {%- endif -%}
+
+      {%- comment -%} Results: grid, summary row, pagination {%- endcomment -%}
+      <div class="c101-col__results" data-c101-results aria-live="polite">
+        {%- paginate collection.products by s.products_per_page -%}
+          {%- if collection.products.size > 0 -%}
+            <ul class="c101-col__grid" role="list">
+              {%- for product in collection.products -%}
+                {%- liquid
+                  assign eager = false
+                  if forloop.index <= 3
+                    assign eager = true
+                  endif
+                -%}
+                <li class="c101-col__item">
+                  {% render 'c101-product-card',
+                    product: product,
+                    section_id: section.id,
+                    badge_metafield: s.badge_metafield,
+                    badge_default_text: s.badge_default_text,
+                    label_metafield: s.label_metafield,
+                    release_metafield: s.release_metafield,
+                    release_label: s.release_label,
+                    choose_label: s.choose_label,
+                    eager: eager,
+                    sizes: '(min-width: 1100px) 25vw, (min-width: 750px) 40vw, 50vw'
+                  %}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- else -%}
+            <div class="c101-col__empty">
+              <p class="c101-col__empty-title">{{ s.empty_title }}</p>
+              {%- if active_count > 0 -%}
+                <a class="c101-col__empty-link" href="{{ clear_url }}" data-c101-link>{{ s.clear_label }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if paginate.pages > 1 -%}
+            <nav class="c101-col__pagination" aria-label="{{ 'content.pagination.nav_label' | t }}">
+              {%- if paginate.previous -%}
+                <a class="c101-col__page c101-col__page--arrow" href="{{ paginate.previous.url }}" data-c101-link data-c101-scroll aria-label="{{ 'content.pagination.previous' | t }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </a>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a class="c101-col__page" href="{{ part.url }}" data-c101-link data-c101-scroll>{{ part.title }}</a>
+                {%- elsif part.title == paginate.current_page -%}
+                  <span class="c101-col__page is-current" aria-current="page">{{ part.title }}</span>
+                {%- else -%}
+                  <span class="c101-col__page c101-col__page--gap">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if paginate.next -%}
+                <a class="c101-col__page c101-col__page--arrow" href="{{ paginate.next.url }}" data-c101-link data-c101-scroll aria-label="{{ 'content.pagination.next' | t }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+
+                   {%- liquid
+            assign shown_to = paginate.current_offset | plus: collection.products.size
+            if paginate.pages > 1
+              assign from_num = paginate.current_offset | plus: 1
+              assign shown_text = s.showing_range_text | default: 'Showing [from]–[to] of [total] products' | replace: '[from]', from_num | replace: '[to]', shown_to | replace: '[total]', total
+            elsif total_number == 1
+              assign shown_text = s.showing_text_one | default: 'Showing [count] product' | replace: '[count]', total
+            else
+              assign shown_text = s.showing_text | default: 'Showing [count] products' | replace: '[count]', total
+            endif
+          -%}
+
+          {%- if total > 0 or s.cta_label != blank -%}
+            <div class="c101-col__summary">
+              {%- if total > 0 -%}
+                <p class="c101-col__showing">{{ shown_text }}</p>
+              {%- endif -%}
+              {%- if s.cta_label != blank and s.cta_link != blank -%}
+                <a class="c101-col__cta" href="{{ s.cta_link }}">
+                  {{ s.cta_label }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+    </div>
+  </div>
+</c101-collection>
+
+{% stylesheet %}
+  .c101-col {
+    display: block;
+    background: var(--c101-bg);
+    color: var(--c101-heading);
+  }
+  .c101-col * { box-sizing: border-box; }
+
+  .c101-col__inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: var(--c101-pt);
+    padding-bottom: var(--c101-pb);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  /* ---------- Toolbar ---------- */
+  .c101-col__toolbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: clamp(20px, 1.5vw, 38px);
+  }
+  .c101-col__heading {
+    margin: 0;
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(22px, 1.67vw, 43px);
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    color: var(--c101-heading);
+  }
+  .c101-col__count {
+    margin: 0;
+    font-size: clamp(13px, 0.93vw, 24px);
+    color: var(--c101-text);
+    text-align: center;
+  }
+  .c101-col__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .c101-col__sort {
+    position: relative;
+    display: block;
+    width: clamp(220px, 17.6vw, 450px);
+  }
+  .c101-col__sort select {
+    appearance: none;
+    width: 100%;
+    min-height: clamp(44px, 3.04vw, 78px);
+    margin: 0;
+    padding: 0 48px 0 clamp(14px, 1.22vw, 31px);
+    border: 0;
+    border-radius: 0;
+    background: var(--c101-panel);
+    font: inherit;
+    font-size: clamp(14px, 0.93vw, 24px);
+    font-weight: 700;
+    color: var(--c101-heading);
+    cursor: pointer;
+  }
+  .c101-col__sort select:focus-visible {
+    outline: 2px solid var(--c101-accent);
+    outline-offset: 2px;
+  }
+  .c101-col__sort svg {
+    position: absolute;
+    top: 50%;
+    right: clamp(14px, 1.22vw, 31px);
+    width: 18px;
+    height: 18px;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .c101-col__filter-toggle {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background: var(--c101-panel);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c101-heading);
+    cursor: pointer;
+  }
+  .c101-col__filter-toggle svg { width: 18px; height: 18px; }
+  .c101-col__filter-badge {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: var(--c101-accent);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .c101-col__filter-badge[hidden] { display: none; }
+
+  /* ---------- Layout ---------- */
+  .c101-col__layout {
+    display: grid;
+    grid-template-columns: clamp(220px, 16.8vw, 430px) minmax(0, 1fr);
+    gap: clamp(24px, 2.3vw, 59px);
+    align-items: start;
+  }
+  .c101-col__layout--no-filters { grid-template-columns: minmax(0, 1fr); }
+
+  /* ---------- Sidebar ---------- */
+  .c101-col__drawer-head,
+  .c101-col__drawer-foot,
+  .c101-col__backdrop { display: none; }
+
+  .c101-col__filters-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: clamp(20px, 2.45vw, 63px);
+    border-bottom: 1px solid var(--c101-border);
+  }
+  .c101-col__filters-title {
+    margin: 0;
+    font-size: clamp(15px, 0.98vw, 25px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .c101-col__clear {
+    font-size: clamp(13px, 0.78vw, 20px);
+    color: var(--c101-text);
+    text-decoration: none;
+  }
+  .c101-col__clear:hover { color: var(--c101-heading); text-decoration: underline; text-underline-offset: 3px; }
+
+  .c101-col__group {
+    border-bottom: 1px solid var(--c101-border);
+  }
+  .c101-col__group:last-of-type { border-bottom: 0; }
+  .c101-col__group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: clamp(20px, 1.86vw, 48px) 0 clamp(14px, 1.3vw, 33px);
+    font-size: clamp(12px, 0.83vw, 21px);
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+  .c101-col__group-head::-webkit-details-marker { display: none; }
+  .c101-col__group-head:focus-visible { outline: 2px solid var(--c101-accent); outline-offset: 2px; }
+  .c101-col__group-icon {
+    position: relative;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    margin-right: 10px;
+  }
+  .c101-col__group-icon::before,
+  .c101-col__group-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 12px;
+    height: 1.5px;
+    background: currentColor;
+    translate: 0 -50%;
+    transition: rotate 0.2s ease;
+  }
+  .c101-col__group-icon::after { rotate: 90deg; }
+  .c101-col__group[open] .c101-col__group-icon::after { rotate: 0deg; }
+
+  .c101-col__group-body { padding-bottom: clamp(20px, 2vw, 51px); }
+
+  .c101-col__options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(10px, 0.98vw, 25px);
+  }
+  .c101-col__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 0.98vw, 25px);
+    font-size: clamp(14px, 0.98vw, 25px);
+    line-height: 1.3;
+    color: var(--c101-heading);
+    cursor: pointer;
+  }
+  .c101-col__option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .c101-col__check {
+    position: relative;
+    flex-shrink: 0;
+    width: clamp(18px, 1.08vw, 28px);
+    height: clamp(18px, 1.08vw, 28px);
+    border: 1px solid var(--c101-border);
+    background: #fff;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .c101-col__check::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 30%;
+    height: 55%;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    translate: -50% -50%;
+    rotate: 45deg;
+    opacity: 0;
+  }
+  .c101-col__option input:checked + .c101-col__check {
+    background: var(--c101-accent);
+    border-color: var(--c101-accent);
+  }
+  .c101-col__option input:checked + .c101-col__check::after { opacity: 1; }
+  .c101-col__option input:focus-visible + .c101-col__check { outline: 2px solid var(--c101-accent); outline-offset: 2px; }
+  .c101-col__option:hover .c101-col__check { border-color: var(--c101-heading); }
+  .c101-col__option.is-disabled { opacity: 0.4; cursor: not-allowed; }
+  .c101-col__option-count { color: var(--c101-text); font-size: 0.85em; }
+
+  /* Price */
+  .c101-col__price-hint {
+    margin: -4px 0 clamp(14px, 1.1vw, 28px);
+    font-size: clamp(13px, 0.83vw, 21px);
+    color: var(--c101-text);
+  }
+  .c101-col__price { display: block; }
+  .c101-col__price-boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(10px, 1.08vw, 28px);
+  }
+  .c101-col__price-box {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: clamp(48px, 3.24vw, 83px);
+    padding: 0 clamp(12px, 0.93vw, 24px);
+    background: var(--c101-panel);
+    font-size: clamp(14px, 0.93vw, 24px);
+    font-weight: 700;
+    cursor: text;
+  }
+  .c101-col__price-box input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    -moz-appearance: textfield;
+  }
+  .c101-col__price-box input::-webkit-outer-spin-button,
+  .c101-col__price-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .c101-col__price-box input:focus { outline: none; }
+  .c101-col__price-box:focus-within { outline: 2px solid var(--c101-accent); outline-offset: 2px; }
+  .c101-col__price-plus { display: none; }
+  .c101-col__price.is-at-max .c101-col__price-plus { display: inline; }
+  .c101-col__price.is-at-max [data-c101-max] { width: auto; field-sizing: content; }
+
+  .c101-col__slider {
+    position: relative;
+    height: 24px;
+    margin-top: clamp(18px, 1.5vw, 38px);
+  }
+  .c101-col__slider-track {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    height: 2px;
+    translate: 0 -50%;
+    background: var(--c101-border);
+  }
+  .c101-col__slider-track span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--from, 0%);
+    right: calc(100% - var(--to, 100%));
+    background: var(--c101-accent);
+  }
+  .c101-col__slider input[type='range'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .c101-col__slider input[type='range']::-webkit-slider-runnable-track { background: transparent; height: 24px; }
+  .c101-col__slider input[type='range']::-moz-range-track { background: transparent; height: 24px; }
+  .c101-col__slider input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c101-accent);
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .c101-col__slider input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c101-accent);
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .c101-col__slider input[type='range']:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--c101-heading); outline-offset: 2px; }
+  .c101-col__slider input[type='range']:focus-visible::-moz-range-thumb { outline: 2px solid var(--c101-heading); outline-offset: 2px; }
+
+  /* ---------- Results ---------- */
+  .c101-col__results { transition: opacity 0.2s ease; }
+  .c101-col.is-loading .c101-col__results { opacity: 0.45; pointer-events: none; }
+
+  .c101-col__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--c101-cols), minmax(0, 1fr));
+    gap: clamp(16px, 1.6vw, 41px) clamp(16px, 1.37vw, 35px);
+  }
+  .c101-col__item { min-width: 0; }
+
+  .c101-col__empty { padding: 48px 0; }
+  .c101-col__empty-title {
+    margin: 0 0 12px;
+    font-size: clamp(18px, 1.25vw, 32px);
+    font-weight: 800;
+  }
+  .c101-col__empty-link { color: var(--c101-accent); font-weight: 700; }
+
+  .c101-col__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: clamp(32px, 3vw, 77px);
+  }
+    .c101-col__sort {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: clamp(260px, 20vw, 500px);
+    background: var(--c101-panel);
+  }
+  .c101-col__sort-text {
+    flex-shrink: 0;
+    padding-left: clamp(14px, 1.22vw, 31px);
+    font-size: clamp(14px, 0.93vw, 24px);
+    font-weight: 700;
+    white-space: nowrap;
+    color: black;
+  }
+  .c101-col__sort select {
+    appearance: none;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: clamp(44px, 3.04vw, 78px);
+    margin: 0;
+    padding: 0 48px 0 6px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    font-size: clamp(14px, 0.93vw, 24px);
+    font-weight: 700;
+    color: var(--c101-heading);
+    cursor: pointer;
+  }
+  .c101-col__page {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    background: var(--c101-panel);
+    font-weight: 700;
+    color: var(--c101-heading);
+    text-decoration: none;
+  }
+  .c101-col__page svg { width: 18px; height: 18px; }
+  .c101-col__page:hover { background: var(--c101-border); }
+  .c101-col__page.is-current { background: var(--c101-accent); color: #fff; }
+  .c101-col__page--gap { background: transparent; }
+
+  .c101-col__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: clamp(48px, 6.4vw, 164px);
+  }
+  .c101-col__showing {
+    margin: 0;
+    font-size: clamp(14px, 0.98vw, 25px);
+    color: var(--c101-text);
+  }
+  .c101-col__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 3.4vw, 87px);
+    min-height: clamp(48px, 3.33vw, 85px);
+    padding: 0 clamp(16px, 1.37vw, 35px);
+    margin-left: auto;
+    border: 1px solid var(--c101-border-strong, #cfcfcf);
+    font-size: clamp(14px, 1.03vw, 26px);
+    font-weight: 700;
+    color: var(--c101-heading);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .c101-col__cta svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    transition: translate 0.25s ease;
+  }
+  .c101-col__cta:hover {
+    background: var(--c101-heading);
+    border-color: var(--c101-heading);
+    color: var(--c101-bg);
+  }
+  .c101-col__cta:hover svg { translate: 4px 0; }
+  .c101-col__cta:focus-visible { outline: 2px solid var(--c101-accent); outline-offset: 2px; }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1099px) {
+    .c101-col__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ---------- Mobile: filters become a drawer ---------- */
+  @media (max-width: 749px) {
+    .c101-col__inner {
+      padding-top: var(--c101-pt-m);
+      padding-bottom: var(--c101-pb-m);
+    }
+
+    .c101-col__toolbar {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: 'heading count' 'controls controls';
+      row-gap: 14px;
+    }
+    .c101-col__heading { grid-area: heading; }
+    .c101-col__count { grid-area: count; text-align: right; }
+    .c101-col__controls { grid-area: controls; justify-content: stretch; }
+    .c101-col__controls > * { flex: 1; }
+    .c101-col__filter-toggle { display: inline-flex; justify-content: center; }
+    .c101-col__sort { width: auto; }
+
+    .c101-col__layout { grid-template-columns: minmax(0, 1fr); }
+
+    .c101-col__sidebar {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(88vw, 400px);
+      display: flex;
+      flex-direction: column;
+      background: var(--c101-bg);
+      translate: -100% 0;
+      visibility: hidden;
+      transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
+    }
+    .c101-col.is-drawer-open .c101-col__sidebar {
+      translate: 0 0;
+      visibility: visible;
+      transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    }
+
+    .c101-col__backdrop {
+      display: block;
+      position: fixed;
+      z-index: 999;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .c101-col__backdrop[hidden] { display: none; }
+
+    .c101-col__drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--c101-border);
+    }
+    .c101-col__drawer-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .c101-col__drawer-close {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -12px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--c101-heading);
+      cursor: pointer;
+    }
+    .c101-col__drawer-close svg { width: 22px; height: 22px; }
+
+    .c101-col__sidebar form {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .c101-col__sidebar [data-c101-filters] {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 0 20px;
+    }
+    .c101-col__filters-head { display: none; }
+
+    .c101-col__drawer-foot {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      gap: 10px;
+      margin: auto -20px 0;
+      padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: var(--c101-bg);
+      border-top: 1px solid var(--c101-border);
+    }
+    .c101-col__drawer-clear,
+    .c101-col__drawer-apply {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      padding: 0 12px;
+      border: 1px solid var(--c101-heading);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .c101-col__drawer-clear { background: transparent; color: var(--c101-heading); }
+    .c101-col__drawer-apply { background: var(--c101-accent); border-color: var(--c101-accent); color: #fff; }
+
+    .c101-col__grid { gap: 12px; }
+
+    .c101-col__summary { flex-direction: column; align-items: stretch; margin-top: 40px; }
+    .c101-col__showing { text-align: center; }
+    .c101-col__cta { margin-left: 0; }
+  }
+
+  html.c101-lock,
+  html.c101-lock body { overflow: hidden; }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    /* ---------- Price range (two thumbs + two number inputs) ---------- */
+    if (!customElements.get('c101-price-range')) {
+      class C101PriceRange extends HTMLElement {
+        connectedCallback() {
+          this.max = Number(this.dataset.max) || 0;
+          this.minNumber = this.querySelector('[data-c101-min]');
+          this.maxNumber = this.querySelector('[data-c101-max]');
+          this.minRange = this.querySelector('[data-c101-range-min]');
+          this.maxRange = this.querySelector('[data-c101-range-max]');
+          this.fill = this.querySelector('[data-c101-fill]');
+          if (!this.minRange || !this.maxRange) return;
+
+          this.minRange.addEventListener('input', () => this.#fromRange('min'));
+          this.maxRange.addEventListener('input', () => this.#fromRange('max'));
+          this.minRange.addEventListener('change', () => this.#commit());
+          this.maxRange.addEventListener('change', () => this.#commit());
+          this.minNumber.addEventListener('change', () => this.#fromNumber());
+          this.maxNumber.addEventListener('change', () => this.#fromNumber());
+          this.#paint();
+        }
+
+        #fromRange(which) {
+          let min = Number(this.minRange.value);
+          let max = Number(this.maxRange.value);
+          if (min > max) {
+            if (which === 'min') min = max;
+            else max = min;
+            this.minRange.value = min;
+            this.maxRange.value = max;
+          }
+          this.minNumber.value = min;
+          this.maxNumber.value = max;
+          this.#paint();
+        }
+
+        #fromNumber() {
+          let min = Math.max(0, Math.min(Number(this.minNumber.value) || 0, this.max));
+          let max = this.maxNumber.value === '' ? this.max : Math.max(0, Math.min(Number(this.maxNumber.value), this.max));
+          if (min > max) [min, max] = [max, min];
+          this.minNumber.value = min;
+          this.maxNumber.value = max;
+          this.minRange.value = min;
+          this.maxRange.value = max;
+          this.#paint();
+          this.#commit();
+        }
+
+        #paint() {
+          const min = Number(this.minRange.value);
+          const max = Number(this.maxRange.value);
+          const pct = (v) => (this.max > 0 ? (v / this.max) * 100 : 0);
+          if (this.fill) {
+            this.fill.style.setProperty('--from', pct(min) + '%');
+            this.fill.style.setProperty('--to', pct(max) + '%');
+          }
+          this.classList.toggle('is-at-max', max >= this.max);
+          // Raise the min thumb when both sit at the top end so it stays draggable
+          this.minRange.style.zIndex = min >= this.max ? '2' : '';
+        }
+
+        #commit() {
+          this.dispatchEvent(new CustomEvent('c101:price-change', { bubbles: true }));
+        }
+      }
+      customElements.define('c101-price-range', C101PriceRange);
+    }
+
+    /* ---------- Collection: AJAX filtering, sorting, pagination, drawer ---------- */
+    if (!customElements.get('c101-collection')) {
+      class C101Collection extends HTMLElement {
+        #controller = null;
+        #lastFocus = null;
+
+        connectedCallback() {
+          this.sectionId = this.dataset.sectionId;
+          this.form = this.querySelector('[data-c101-form]');
+
+          this.addEventListener('change', this.#onChange);
+          this.addEventListener('c101:price-change', this.#onPriceChange);
+          this.addEventListener('click', this.#onClick);
+          this.addEventListener('keydown', this.#onKeydown);
+          window.addEventListener('popstate', this.#onPopState);
+          this.mq = window.matchMedia('(min-width: 750px)');
+          this.mq.addEventListener('change', this.#onBreakpoint);
+        }
+
+        disconnectedCallback() {
+          window.removeEventListener('popstate', this.#onPopState);
+          this.mq?.removeEventListener('change', this.#onBreakpoint);
+          document.documentElement.classList.remove('c101-lock');
+        }
+
+        /* Events */
+        #onChange = (event) => {
+          const target = event.target;
+          if (target.matches('[data-c101-sort]') || (target.type === 'checkbox' && this.form?.contains(target))) {
+            this.#submit();
+          }
+        };
+
+        #onPriceChange = () => this.#submit();
+
+        #onClick = (event) => {
+          const open = event.target.closest('[data-c101-open]');
+          if (open) {
+            this.#openDrawer(open);
+            return;
+          }
+
+          const close = event.target.closest('[data-c101-close]');
+          if (close) {
+            this.#closeDrawer();
+            return;
+          }
+
+          const link = event.target.closest('a[data-c101-link]');
+          if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+            event.preventDefault();
+            const url = new URL(link.href, window.location.origin);
+            this.#load(url.search, link.hasAttribute('data-c101-scroll'));
+          }
+        };
+
+        #onKeydown = (event) => {
+          if (event.key === 'Escape' && this.classList.contains('is-drawer-open')) {
+            this.#closeDrawer();
+          }
+        };
+
+        #onPopState = () => this.#load(window.location.search, false, false);
+
+        #onBreakpoint = (event) => {
+          if (event.matches) this.#closeDrawer(false);
+        };
+
+        /* Drawer */
+        #openDrawer(trigger) {
+          this.#lastFocus = trigger;
+          this.classList.add('is-drawer-open');
+          document.documentElement.classList.add('c101-lock');
+          this.querySelector('.c101-col__backdrop')?.removeAttribute('hidden');
+          trigger.setAttribute('aria-expanded', 'true');
+          this.querySelector('.c101-col__drawer-close')?.focus();
+        }
+
+        #closeDrawer(restoreFocus = true) {
+          if (!this.classList.contains('is-drawer-open')) return;
+          this.classList.remove('is-drawer-open');
+          document.documentElement.classList.remove('c101-lock');
+          this.querySelector('.c101-col__backdrop')?.setAttribute('hidden', '');
+          const toggle = this.querySelector('[data-c101-open]');
+          toggle?.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) (this.#lastFocus || toggle)?.focus();
+        }
+
+        /* Build the query string from the form, skipping empty and default price values */
+        #query() {
+          const params = new URLSearchParams();
+          if (!this.form) {
+            const sort = this.querySelector('[data-c101-sort]');
+            if (sort) params.set('sort_by', sort.value);
+            return params.toString();
+          }
+
+          const priceMax = this.form.querySelector('c101-price-range');
+          const max = priceMax ? Number(priceMax.dataset.max) : null;
+
+          for (const [key, value] of new FormData(this.form)) {
+            if (value === '') continue;
+            if (key.endsWith('.gte') && Number(value) <= 0) continue;
+            if (key.endsWith('.lte') && max !== null && Number(value) >= max) continue;
+            params.append(key, value);
+          }
+          return params.toString();
+        }
+
+        #submit() {
+          const query = this.#query();
+          this.#load(query ? '?' + query : '', false);
+        }
+
+        async #load(search, scrollToTop, push = true) {
+          this.#controller?.abort();
+          this.#controller = new AbortController();
+
+          const params = new URLSearchParams(search);
+          params.delete('section_id');
+          const clean = params.toString();
+          params.set('section_id', this.sectionId);
+
+          const base = this.dataset.url || window.location.pathname;
+          this.classList.add('is-loading');
+          this.setAttribute('aria-busy', 'true');
+
+          try {
+            const response = await fetch(base + '?' + params.toString(), { signal: this.#controller.signal });
+            if (!response.ok) throw new Error(response.status);
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+
+            this.#swap(doc);
+
+            if (push) {
+              const url = base + (clean ? '?' + clean : '');
+              window.history.pushState({ c101: true }, '', url);
+            }
+
+            if (scrollToTop) {
+              const top = this.getBoundingClientRect().top + window.scrollY - 120;
+              window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            }
+          } catch (error) {
+            if (error.name === 'AbortError') return;
+            // Fall back to a normal page load if the request fails
+            window.location.search = clean;
+          } finally {
+            this.classList.remove('is-loading');
+            this.removeAttribute('aria-busy');
+          }
+        }
+
+        #swap(doc) {
+          const focusedId = document.activeElement?.id;
+          const closedGroups = Array.from(this.querySelectorAll('details.c101-col__group:not([open])')).map((el) => el.id);
+
+          for (const selector of ['[data-c101-results]', '[data-c101-filters]', '[data-c101-count]']) {
+            const current = this.querySelector(selector);
+            const next = doc.querySelector(selector);
+            if (current && next) current.replaceWith(next);
+          }
+
+          const nextBadge = doc.querySelector('[data-c101-badge]');
+          const badge = this.querySelector('[data-c101-badge]');
+          if (badge && nextBadge) {
+            badge.textContent = nextBadge.textContent;
+            badge.hidden = nextBadge.hidden;
+          }
+
+          const nextSort = doc.querySelector('[data-c101-sort]');
+          const sort = this.querySelector('[data-c101-sort]');
+          if (sort && nextSort) sort.value = nextSort.value;
+
+          for (const id of closedGroups) {
+            const group = document.getElementById(id);
+            if (group) group.open = false;
+          }
+
+          if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+        }
+      }
+      customElements.define('c101-collection', C101Collection);
+    }
+
+    /* ---------- Variant chooser on product cards ---------- */
+    if (!customElements.get('c101-variant-pick')) {
+      class C101VariantPick extends HTMLElement {
+        connectedCallback() {
+          this.toggle = this.querySelector('[data-c101-pick-open]');
+          this.panel = this.querySelector('.c101-card__pick-panel');
+          this.idInput = this.querySelector('input[name="id"]');
+          this.submit = this.querySelector('.c101-card__pick-submit');
+          this.container = this.querySelector('add-to-cart-component');
+          if (!this.toggle || !this.panel) return;
+
+          this.toggle.addEventListener('click', this.#onToggle);
+          this.panel.addEventListener('click', this.#onPanelClick);
+          this.addEventListener('keydown', this.#onKeydown);
+        }
+
+        disconnectedCallback() {
+          document.removeEventListener('pointerdown', this.#onOutside);
+        }
+
+        #onToggle = () => {
+          if (this.panel.hidden) this.open();
+          else this.close(true);
+        };
+
+        #onPanelClick = (event) => {
+          if (event.target.closest('[data-c101-pick-close]')) {
+            this.close(true);
+            return;
+          }
+          const option = event.target.closest('[data-variant-id]');
+          if (option && !option.disabled) this.#choose(option);
+        };
+
+        #onKeydown = (event) => {
+          if (event.key === 'Escape' && !this.panel.hidden) {
+            event.stopPropagation();
+            this.close(true);
+          }
+        };
+
+        #onOutside = (event) => {
+          if (!this.contains(event.target)) this.close(false);
+        };
+
+        open() {
+          for (const other of document.querySelectorAll('c101-variant-pick')) {
+            if (other !== this && typeof other.close === 'function') other.close(false);
+          }
+          this.panel.hidden = false;
+          this.toggle.setAttribute('aria-expanded', 'true');
+          this.panel.querySelector('.c101-card__pick-option:not(:disabled)')?.focus();
+          document.addEventListener('pointerdown', this.#onOutside);
+        }
+
+        close(restoreFocus) {
+          if (!this.panel || this.panel.hidden) return;
+          this.panel.hidden = true;
+          this.toggle.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('pointerdown', this.#onOutside);
+          if (restoreFocus) this.toggle.focus();
+        }
+
+        #choose(option) {
+          if (!this.idInput || !this.submit) return;
+          this.idInput.value = option.dataset.variantId;
+          this.idInput.disabled = false;
+          this.submit.disabled = false;
+          if (this.container && option.dataset.media) {
+            this.container.dataset.productVariantMedia = option.dataset.media;
+          }
+          this.close(true);
+          // Clicking the real submit button runs Horizon's add to cart and fly-to-cart animation
+          this.submit.click();
+        }
+      }
+      customElements.define('c101-variant-pick', C101VariantPick);
+    }
+
+    /* ---------- Wishlist (localStorage) ----------
+       Same storage key as the Fresh arrivals section, so both stay in sync.
+       Swap this out later if you connect a wishlist app. */
+    if (!customElements.get('wishlist-button')) {
+      const KEY = 'hobby:wishlist';
+
+      const read = () => {
+        try {
+          const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(items) ? items.map(String) : [];
+        } catch (e) {
+          return [];
+        }
+      };
+
+      const write = (items) => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items));
+        } catch (e) {
+          /* Storage blocked: state stays in memory for this page only */
+        }
+      };
+
+      class WishlistButton extends HTMLElement {
+        connectedCallback() {
+          this.button = this.querySelector('button');
+          if (!this.button) return;
+          this.button.addEventListener('click', this.#toggle);
+          document.addEventListener('wishlist:change', this.#sync);
+          window.addEventListener('storage', this.#sync);
+          this.#sync();
+        }
+
+        disconnectedCallback() {
+          this.button?.removeEventListener('click', this.#toggle);
+          document.removeEventListener('wishlist:change', this.#sync);
+          window.removeEventListener('storage', this.#sync);
+        }
+
+        #toggle = () => {
+          const id = String(this.dataset.productId);
+          let items = read();
+          const active = !items.includes(id);
+          items = active ? [...items, id] : items.filter((item) => item !== id);
+          write(items);
+          document.dispatchEvent(
+            new CustomEvent('wishlist:change', {
+              detail: { productId: id, handle: this.dataset.productHandle, active, items },
+            })
+          );
+        };
+
+        #sync = () => {
+          if (!this.button) return;
+          const active = read().includes(String(this.dataset.productId));
+          this.button.setAttribute('aria-pressed', String(active));
+          this.button.setAttribute('aria-label', active ? this.button.dataset.labelRemove : this.button.dataset.labelAdd);
+        };
+      }
+      customElements.define('wishlist-button', WishlistButton);
+    }
+  })();
+{% endjavascript %}
+
+
+
+{% schema %}
+{
+  "name": "Cards collection",
+  "tag": "section",
+  "class": "section-cards-collection",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "header", "content": "Toolbar" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop [collection]", "info": "[collection] is replaced with the collection title." },
+  { "type": "text", "id": "count_text", "label": "Product count text", "default": "[count] products", "info": "[count] is replaced with the number of products." },
+  { "type": "text", "id": "showing_text_one", "label": "Showing text (1 product)", "default": "Showing [count] product" },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Show sorting", "default": true },
+    { "type": "text", "id": "sort_label", "label": "Sort label", "default": "Sort by" },
+
+    { "type": "header", "content": "Filters" },
+    { "type": "paragraph", "content": "Filters come from the Search & Discovery app." },
+    { "type": "checkbox", "id": "enable_filtering", "label": "Show filters", "default": true },
+    { "type": "checkbox", "id": "show_counts", "label": "Show product count next to each option", "default": false },
+    { "type": "text", "id": "filters_label", "label": "Filters label", "default": "Filters" },
+    { "type": "text", "id": "clear_label", "label": "Clear label", "default": "Clear all" },
+    { "type": "text", "id": "price_hint", "label": "Price hint", "default": "Choose your range" },
+    { "type": "text", "id": "price_min_label", "label": "Minimum price label (screen readers)", "default": "Minimum price" },
+    { "type": "text", "id": "price_max_label", "label": "Maximum price label (screen readers)", "default": "Maximum price" },
+    { "type": "text", "id": "show_results_label", "label": "Mobile drawer button", "default": "Show [count] results" },
+
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 6, "max": 48, "step": 3, "default": 24 },
+    { "type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 },
+    {
+      "type": "select", "id": "media_ratio", "label": "Image area shape",
+      "options": [
+        { "value": "1", "label": "Square" },
+        { "value": "1.16", "label": "Slightly wide" },
+        { "value": "1.3", "label": "Wide" }
+      ],
+      "default": "1.3"
+    },
+    { "type": "text", "id": "empty_title", "label": "No products text", "default": "No products match these filters." },
+
+    { "type": "header", "content": "Product card" },
+    { "type": "text", "id": "badge_metafield", "label": "Badge metafield (namespace.key)", "default": "custom.badge", "info": "True/false metafields show the default text below. Text metafields show their own value." },
+    { "type": "text", "id": "badge_default_text", "label": "Badge text (for true/false metafields)", "default": "New" },
+    { "type": "text", "id": "label_metafield", "label": "Small label metafield (namespace.key)", "default": "custom.card_label", "info": "Line above the title. Falls back to the product type." },
+    { "type": "text", "id": "release_metafield", "label": "View release metafield (namespace.key)", "default": "custom.view_release", "info": "True/false. When on, price and quick add are replaced by the View release button." },
+    { "type": "text", "id": "release_label", "label": "View release button text", "default": "View release" },
+    { "type": "text", "id": "choose_label", "label": "Variant chooser heading", "default": "Choose an option", "info": "Shown when the plus button is pressed on a product with several variants." },
+    { "type": "range", "id": "hover_speed", "label": "Red border speed (seconds per round)", "min": 1, "max": 6, "step": 0.5, "unit": "s", "default": 2.5 },
+
+    { "type": "header", "content": "Bottom row" },
+    { "type": "text", "id": "showing_text", "label": "Showing text (one page)", "default": "Showing [count] products" },
+    { "type": "text", "id": "showing_range_text", "label": "Showing text (several pages)", "default": "Showing [from]–[to] of [total] products" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Explore new arrivals" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "heading_color", "label": "Headings and titles", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Muted text", "default": "#6B6B6B" },
+    { "type": "color", "id": "border_color", "label": "Borders and dividers", "default": "#E6E6E6" },
+    { "type": "color", "id": "panel_bg", "label": "Sort and price box background", "default": "#F4F4F2" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#FB0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [
+    { "name": "Cards collection" }
+  ]
+}
+{% endschema %}

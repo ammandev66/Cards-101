@@ -1,0 +1,514 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "t:names.title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {
+            "text_color": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "page-content"
+      ],
+      "disabled": true,
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    },
+    "breadcrumbs": {
+      "type": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "settings": {
+        "home_label": "Home",
+        "collections_label": "Collections",
+        "search_label": "Search",
+        "cart_label": "Cart",
+        "separator": "/",
+        "font_size": 14,
+        "bg_color": "#ffffff",
+        "text_color": "#6e6e6e",
+        "hover_color": "#000000",
+        "current_color": "#6e6e6e",
+        "separator_color": "#6e6e6e",
+        "show_on_mobile": true,
+        "padding_top": 36,
+        "padding_bottom": 26,
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 16
+      }
+    },
+    "evaluation_form": {
+      "type": "evaluation-form",
+      "blocks": {
+        "phone": {
+          "type": "text",
+          "settings": {
+            "label": "Phone",
+            "input_type": "tel",
+            "placeholder": "",
+            "help": "",
+            "required": false,
+            "width": "half"
+          }
+        },
+        "contact_pref": {
+          "type": "choice",
+          "settings": {
+            "label": "Preferred contact",
+            "options": "Email\nPhone call\nText",
+            "style": "select",
+            "placeholder": "Choose one",
+            "help": "",
+            "required": false,
+            "width": "half"
+          }
+        },
+        "goal": {
+          "type": "choice",
+          "settings": {
+            "label": "I’m looking to",
+            "options": "Sell\nTrade\nJust get a value",
+            "style": "radio",
+            "placeholder": "Choose one",
+            "help": "",
+            "required": true,
+            "width": "full"
+          }
+        },
+        "categories": {
+          "type": "choice",
+          "settings": {
+            "label": "What do you have?",
+            "options": "Sports cards\nPokémon & TCG\nGraded slabs\nSealed boxes & packs\nMemorabilia",
+            "style": "checkbox",
+            "placeholder": "Choose one",
+            "help": "Pick all that apply.",
+            "required": false,
+            "width": "full"
+          }
+        },
+        "quantity": {
+          "type": "choice",
+          "settings": {
+            "label": "About how many cards?",
+            "options": "1–10\n11–100\n101–1,000\n1,000+",
+            "style": "select",
+            "placeholder": "Choose one",
+            "help": "",
+            "required": false,
+            "width": "half"
+          }
+        },
+        "meet": {
+          "type": "choice",
+          "settings": {
+            "label": "How would you like to start?",
+            "options": "Bring them to the shop\nStart online with photos",
+            "style": "select",
+            "placeholder": "Choose one",
+            "help": "",
+            "required": false,
+            "width": "half"
+          }
+        },
+        "details": {
+          "type": "textarea",
+          "settings": {
+            "label": "Tell us about your collection",
+            "placeholder": "Years, players, sets, rookies, graded cards, sealed product...",
+            "help": "The more you share, the faster we can help.",
+            "use_as_message": true,
+            "required": true
+          }
+        },
+        "photos": {
+          "type": "text",
+          "settings": {
+            "label": "Photo link",
+            "input_type": "url",
+            "placeholder": "Google Drive, Dropbox or iCloud link",
+            "help": "Optional. Share a link to photos of your highlights, or reply to our email with photos.",
+            "required": false,
+            "width": "full"
+          }
+        }
+      },
+      "block_order": [
+        "phone",
+        "contact_pref",
+        "goal",
+        "categories",
+        "quantity",
+        "meet",
+        "details",
+        "photos"
+      ],
+      "settings": {
+        "eyebrow": "Free card evaluation",
+        "heading": "Got cards?\nLet’s talk.",
+        "text": "<p>One card or a whole collection. Tell us what you have and we’ll take a look. No cost and no pressure to sell.</p>",
+        "checklist": "Free evaluations\nCash or store credit\nSports cards, Pokémon & TCG\nNo obligation to sell",
+        "contact_label": "Prefer to talk?",
+        "phone": "(770) 704-5813",
+        "email": "info@cards101.com",
+        "address": " 6109 Hickory Flat Hwy, Ste 150, Canton, GA 30115",
+        "form_name": "Free evaluation request",
+        "panel_title": "Tell us about your cards",
+        "panel_note": "Fields marked * are required.",
+        "name_label": "Full name",
+        "email_label": "Email",
+        "button_label": "Request my free evaluation",
+        "privacy_note": "We only use your details to follow up on this request.",
+        "success_title": "Thanks! Your request is in.",
+        "success_text": "Our team will review it and reach out by email or phone with next steps.",
+        "anchor_id": "evaluation-form",
+        "form_width": "1.3",
+        "bg_color": "#f4f4f2",
+        "panel_bg": "#ffffff",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "border_color": "#d9d9d9",
+        "accent_color": "#fb0101",
+        "button_bg": "#000000",
+        "button_text": "#ffffff",
+        "padding_top": 72,
+        "padding_bottom": 88,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "what_we_evaluate": {
+      "type": "feature-cards",
+      "blocks": {
+        "evaluate_1": {
+          "type": "card",
+          "settings": {
+            "icon": "cards",
+            "title": "Rookies",
+            "text": "<p>Stars, rookies, inserts and parallels across baseball, basketball, football, soccer and more.</p>"
+          }
+        },
+      "evaluate_2": {
+  "type": "card",
+  "settings": {
+    "icon": "protect",
+    "title": "Sports Cards",
+    "text": "<p>Explore baseball, basketball, football, and soccer cards featuring legendary athletes, rising stars, and popular rookies.</p>"
+  }
+},
+        "evaluate_3": {
+          "type": "card",
+          "settings": {
+            "icon": "box",
+            "title": "Sealed product",
+            "text": "<p>Hobby boxes, retail boxes, blasters and unopened packs, new or from years past.</p>"
+          }
+        },
+        "evaluate_4": {
+          "type": "card",
+          "settings": {
+            "icon": "star",
+            "title": "Pokémon & TCG",
+            "text": "<p>Pokémon singles, sealed product and other trading card games.</p>"
+          }
+        },
+        "evaluate_5": {
+          "type": "card",
+          "settings": {
+            "icon": "format",
+            "title": "Full collections",
+            "text": "<p>Binders, boxes and childhood collections. Bring it all and we’ll sort through it with you.</p>"
+          }
+        },
+        "evaluate_6": {
+          "type": "card",
+          "settings": {
+            "icon": "trophy",
+            "title": "Memorabilia",
+            "text": "<p>Autographs and other sports collectibles. Ask us about your piece.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "evaluate_1",
+        "evaluate_2",
+        "evaluate_3",
+        "evaluate_4",
+        "evaluate_5",
+        "evaluate_6"
+      ],
+      "name": "What we evaluate",
+      "settings": {
+        "eyebrow": "What we look at",
+        "heading": "From one card to the whole collection.",
+        "subtext": "If it’s cards, we want to see it. Here’s what we evaluate most often.",
+        "columns_desktop": 3,
+        "card_min_height": 0,
+        "row_gap": 20,
+        "bg_color": "#ffffff",
+        "eyebrow_color": "#fb0101",
+        "heading_color": "#000000",
+        "text_color": "#6b6b6b",
+        "card_bg": "#f4f4f2",
+        "icon_color": "#fb0101",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "how_it_works": {
+      "type": "how-it-works",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "title": "Tell us what you have",
+            "text": "<p>Fill out the form with a few details and, if you can, photos of your highlights: rookies, stars, graded cards, sealed product and full sets.</p>"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "title": "We take a look",
+            "text": "<p>Our team reviews your request and reaches out. For bigger collections we’ll set a time for you to bring them to the shop so every card can be checked in hand.</p>"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Get your offer",
+            "text": "<p>You get a fair offer based on real sales data and condition. Take cash or store credit, or simply keep your cards. The choice is yours.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {
+        "eyebrow": "How it works",
+        "heading": "Three steps to a fair offer.",
+        "text": "From the first photo to cash or store credit, we keep it simple.",
+        "note": "Live nearby? Skip the form and bring your cards to the shop on Hickory Flat Hwy during shop hours.",
+        "btn_label": "Start my evaluation",
+        "btn_link": "#evaluation-form",
+        "bg_color": "#000000",
+        "card_bg": "#141414",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "accent_color": "#fb0101",
+        "btn_bg": "#ffffff",
+        "btn_text": "#000000",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "faq": {
+      "type": "good-question",
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "Is the evaluation really free?",
+            "answer": "<p>Yes. There is no cost to have your cards evaluated, and you are never obligated to sell. If you just want to know what you have, that’s fine with us.</p>"
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "What kinds of cards do you buy?",
+            "answer": "<p>Sports cards (baseball, basketball, football, soccer, racing and more), Pokémon and other trading card games, graded slabs, sealed boxes and packs, and full collections. If you’re not sure, send it anyway.</p>"
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "How do you decide what to offer?",
+            "answer": "<p>Offers are based on real recent sales data, the card’s condition and current demand. We explain how we got to the number, and our pricing doesn’t change based on who’s at the counter.</p>"
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "Do I need to bring my cards in?",
+            "answer": "<p>You can start online with photos and a description. For a final offer, we check every card in hand, so we’ll set a time for you to bring them to the shop.</p>"
+          }
+        },
+        "question_5": {
+          "type": "question",
+          "settings": {
+            "question": "How do I get paid?",
+            "answer": "<p>You choose cash or store credit. Talk to us about which option works best for your collection.</p>"
+          }
+        },
+        "question_6": {
+          "type": "question",
+          "settings": {
+            "question": "Should I clean, sort or grade my cards first?",
+            "answer": "<p>Please don’t clean or wipe your cards, as that can damage them. Light sorting by sport or year helps, but it isn’t required, and you don’t need to grade anything before you come in.</p>"
+          }
+        },
+        "question_7": {
+          "type": "question",
+          "settings": {
+            "question": "Do you look at single cards or small collections?",
+            "answer": "<p>Yes. One card or a whole collection, we’re happy to take a look.</p>"
+          }
+        },
+        "question_8": {
+          "type": "question",
+          "settings": {
+            "question": "What happens to my information?",
+            "answer": "<p>We only use your details to get back to you about your evaluation request.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4",
+        "question_5",
+        "question_6",
+        "question_7",
+        "question_8"
+      ],
+      "name": "Good questions (FAQ)",
+      "settings": {
+        "eyebrow": "Good questions",
+        "heading": "Selling cards?\nHere’s what to know.",
+        "text": "Straight answers about evaluations, offers and getting paid.",
+        "first_open": true,
+        "single_open": true,
+        "bg_color": "#ffffff",
+        "open_bg": "#f3f3f1",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "accent_color": "#e10600",
+        "divider_color": "#e6e6e6",
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "visit_shop_jB9jgt": {
+      "type": "visit-shop",
+      "blocks": {
+        "hours_xRjL8K": {
+          "type": "hours",
+          "settings": {
+            "days": "Tuesday to Saturday",
+            "time": "11am to 7pm"
+          }
+        },
+        "hours_PxzRAg": {
+          "type": "hours",
+          "settings": {
+            "days": "Sunday",
+            "time": "12pm to 6pm"
+          }
+        },
+        "hours_6Dg79T": {
+          "type": "hours",
+          "settings": {
+            "days": "Monday",
+            "time": "Closed"
+          }
+        }
+      },
+      "block_order": [
+        "hours_xRjL8K",
+        "hours_PxzRAg",
+        "hours_6Dg79T"
+      ],
+      "name": "Come by the shop",
+      "settings": {
+        "eyebrow": "Come by the shop",
+        "heading": "Your people. Your card shop.",
+        "text": "Trade nights, release days, and Pokémon league. Families and first-timers always welcome.",
+        "image": "shopify://shop_images/image.png",
+        "placeholder_title": "Exterior shop photo",
+        "placeholder_text": "Professional shop photography",
+        "image_width": 49,
+        "image_ratio": "8 / 5",
+        "city": "Canton, GA 30115",
+        "address": "6109 Hickory Flat Hwy, \nSte 150, Canton, GA 30115",
+        "hours_label": "Shop hours",
+        "phone": "(770) 704-5813",
+        "email": "info@cards101.com",
+        "btn_label": "Get Directions",
+        "btn_link": "https://maps.app.goo.gl/dm1SqxAPVXnPwXaWA",
+        "bg_color": "#000000",
+        "eyebrow_color": "#ffffff",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "placeholder_bg": "#f4f4f2",
+        "btn_bg": "#ffffff",
+        "btn_text": "#000000",
+        "accent_color": "#fb0101",
+        "padding_top": 72,
+        "padding_bottom": 64,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    }
+  },
+  "order": [
+    "main",
+    "breadcrumbs",
+    "evaluation_form",
+    "what_we_evaluate",
+    "how_it_works",
+    "faq",
+    "visit_shop_jB9jgt"
+  ]
+}

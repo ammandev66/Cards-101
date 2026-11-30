@@ -1,0 +1,312 @@
+{%- liquid
+  assign s = section.settings
+
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.6
+  assign pb_vw = pb | divided_by: 25.6
+-%}
+
+<div
+  class="gsr"
+  style="
+    --gsr-bg: {{ s.bg_color }};
+    --gsr-heading: {{ s.heading_color }};
+    --gsr-text: {{ s.text_color }};
+    --gsr-accent: {{ s.accent_color }};
+    --gsr-btn-bg: {{ s.btn_bg }};
+    --gsr-btn-text: {{ s.btn_text }};
+    --gsr-card-bg: {{ s.card_bg }};
+    --gsr-card-heading: {{ s.card_heading }};
+    --gsr-card-caption: {{ s.card_caption }};
+    --gsr-icon-w: {{ s.icon_width }}%;
+    --gsr-icon-right: {{ s.icon_right }}%;
+    --gsr-icon-bottom: {{ s.icon_bottom }}%;
+    --gsr-icon-opacity: {{ s.icon_opacity | divided_by: 100.0 }};
+    --gsr-pt: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+    --gsr-pb: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+    --gsr-pt-m: {{ s.padding_top_mobile }}px;
+    --gsr-pb-m: {{ s.padding_bottom_mobile }}px;
+  "
+>
+  <div class="gsr__inner">
+
+    <div class="gsr-card">
+      {%- if s.card_heading_text != blank -%}
+        <h2 class="gsr-card__heading">{{ s.card_heading_text | newline_to_br }}</h2>
+      {%- endif -%}
+
+      {%- if s.card_caption_text != blank -%}
+        <p class="gsr-card__caption">{{ s.card_caption_text }}</p>
+      {%- endif -%}
+
+      {%- if s.icon != blank -%}
+        {{
+          s.icon
+          | image_url: width: 1000
+          | image_tag:
+            class: 'gsr-card__icon',
+          
+            loading: 'lazy',
+            widths: '400, 600, 800, 1000',
+            sizes: '(min-width: 750px) 25vw, 60vw'
+        }}
+      {%- endif -%}
+    </div>
+
+    <div class="gsr__content">
+      {%- if s.eyebrow != blank -%}
+        <p class="gsr__eyebrow">{{ s.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if s.heading != blank -%}
+        <h2 class="gsr__heading">{{ s.heading | newline_to_br }}</h2>
+      {%- endif -%}
+
+      {%- if s.text != blank -%}
+        <p class="gsr__text">{{ s.text | newline_to_br }}</p>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="gsr__checks">
+          {%- for block in section.blocks -%}
+            <li class="gsr__check" {{ block.shopify_attributes }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span>{{ block.settings.text }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if s.btn_label != blank -%}
+        <a class="gsr__btn" {% if s.btn_link != blank %}href="{{ s.btn_link }}"{% endif %}>
+          {{ s.btn_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .gsr {
+    background: var(--gsr-bg);
+    color: var(--gsr-heading);
+  }
+  .gsr * { box-sizing: border-box; }
+
+  .gsr__inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: var(--gsr-pt);
+    padding-bottom: var(--gsr-pb);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(32px, 4.5vw, 115px);
+  }
+
+  /* Red card */
+  .gsr-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 1.45;
+    padding: clamp(24px, 3vw, 76px);
+    background: var(--gsr-card-bg);
+  }
+  .gsr-card__heading {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    font-size: clamp(44px, 6.13vw, 157px);
+    line-height: 0.98;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--gsr-card-heading);
+  }
+  .gsr-card__caption {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    font-size: clamp(9px, 0.78vw, 20px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gsr-card-caption);
+  }
+  .gsr-card__icon {
+    position: absolute;
+    z-index: 1;
+    right: var(--gsr-icon-right);
+    bottom: var(--gsr-icon-bottom);
+    width: var(--gsr-icon-w);
+    height: auto;
+    opacity: var(--gsr-icon-opacity);
+    pointer-events: none;
+  }
+
+  /* Content */
+  .gsr__eyebrow {
+    margin: 0 0 clamp(14px, 1.2vw, 30px);
+    font-size: clamp(10px, 0.859vw, 22px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gsr-accent);
+  }
+  .gsr__heading {
+    margin: 0 0 clamp(16px, 1.4vw, 36px);
+    font-size: clamp(30px, 3.05vw, 78px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--gsr-heading);
+  }
+  .gsr__text {
+    margin: 0 0 clamp(18px, 1.4vw, 36px);
+    max-width: 38em;
+    font-size: clamp(14px, 1.17vw, 30px);
+    line-height: 1.6;
+    color: var(--gsr-text);
+  }
+
+  .gsr__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px clamp(16px, 1.7vw, 44px);
+    margin: 0 0 clamp(22px, 1.9vw, 48px);
+    padding: 0;
+    list-style: none;
+  }
+  .gsr__check {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(8px, 0.6vw, 16px);
+    font-size: clamp(13px, 1.02vw, 26px);
+    font-weight: 700;
+    color: var(--gsr-heading);
+  }
+  .gsr__check svg {
+    flex-shrink: 0;
+    width: clamp(14px, 1.1vw, 28px);
+    height: clamp(14px, 1.1vw, 28px);
+    color: var(--gsr-accent);
+  }
+
+  .gsr__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(12px, 0.9vw, 24px);
+    font-size: clamp(14px, 0.9375vw, 24px);
+    font-weight: 700;
+    text-decoration: none;
+    padding: clamp(18px, 1.3vw, 33px) clamp(24px, 1.8vw, 46px);
+    background: var(--gsr-btn-bg);
+    color: var(--gsr-btn-text);
+    transition: opacity 0.2s ease;
+  }
+  .gsr__btn:hover { opacity: 0.85; }
+  .gsr__btn svg {
+    flex-shrink: 0;
+    width: clamp(18px, 1.094vw, 28px);
+    height: clamp(18px, 1.094vw, 28px);
+    transition: translate 0.25s ease;
+  }
+  .gsr__btn:hover svg { translate: 4px 0; }
+
+  /* Mobile: stacked */
+  @media (max-width: 749px) {
+    .gsr__inner {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 28px;
+      padding-top: var(--gsr-pt-m);
+      padding-bottom: var(--gsr-pb-m);
+    }
+    .gsr-card {
+      aspect-ratio: 1.1;
+      padding: 24px;
+    }
+    .gsr-card__heading { font-size: clamp(44px, 15vw, 84px); }
+    .gsr-card__caption { font-size: 10px; }
+    .gsr__eyebrow { font-size: 11px; }
+    .gsr__heading { font-size: clamp(30px, 9vw, 44px); }
+    .gsr__text { font-size: 15px; }
+    .gsr__btn { width: 100%; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sell your cards",
+  "tag": "section",
+  "class": "section-sell-your-cards",
+  "settings": [
+    { "type": "header", "content": "Red card" },
+    { "type": "textarea", "id": "card_heading_text", "label": "Card heading", "default": "Buy.\nSell.\nTrade." },
+    { "type": "text", "id": "card_caption_text", "label": "Card caption", "default": "Keep the hobby moving." },
+    { "type": "image_picker", "id": "icon", "label": "Card icon", "info": "Transparent SVG or PNG. Shown at the bottom of the card." },
+    { "type": "range", "id": "icon_width", "label": "Icon width (% of card)", "min": 10, "max": 80, "step": 1, "unit": "%", "default": 38 },
+    { "type": "range", "id": "icon_right", "label": "Icon offset from right (% of card)", "min": -30, "max": 30, "step": 1, "unit": "%", "default": -6 },
+    { "type": "range", "id": "icon_bottom", "label": "Icon offset from bottom (% of card)", "min": -30, "max": 40, "step": 1, "unit": "%", "default": 10 },
+    { "type": "range", "id": "icon_opacity", "label": "Icon opacity", "min": 10, "max": 100, "step": 5, "unit": "%", "default": 100 },
+
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "04 / Your collection has a next chapter" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Got cards?\nLet’s talk." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "One card or a whole collection. Bring in your sports cards and TCG for a free evaluation, and see what’s next." },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Get a free evaluation" },
+    { "type": "url", "id": "btn_link", "label": "Button link" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Section background", "default": "#F4F4F2" },
+    { "type": "color", "id": "heading_color", "label": "Heading / check items", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#6B6B6B" },
+    { "type": "color", "id": "accent_color", "label": "Accent (eyebrow, check icons)", "default": "#FB0101" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#000000" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FB0101" },
+    { "type": "color", "id": "card_heading", "label": "Card heading", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_caption", "label": "Card caption", "default": "#000000" },
+
+    { "type": "header", "content": "Spacing - Desktop (2560px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 96 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "check",
+      "name": "Check item",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Free evaluations" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sell your cards",
+      "blocks": [
+        { "type": "check", "settings": { "text": "Free evaluations" } },
+        { "type": "check", "settings": { "text": "Cash or store credit" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,254 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign cols = section.blocks.size | at_most: 4 | at_least: 1
+-%}
+
+<style>
+  .hiw-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .hiw-{{ section.id }} * { box-sizing: border-box; }
+
+  .hiw-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .hiw-{{ section.id }} .eyebrow {
+    color: {{ s.accent_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(12px, 1.1vw, 28px);
+  }
+  .hiw-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(32px, 3.19vw, 82px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+  .hiw-{{ section.id }} .text {
+    max-width: 48em;
+    font-size: clamp(15px, 1.11vw, 28px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+    margin: clamp(10px, 0.97vw, 25px) 0 0;
+  }
+
+  .hiw-{{ section.id }} .steps {
+    list-style: none;
+    margin: clamp(32px, 3.3vw, 85px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat({{ cols }}, minmax(0, 1fr));
+    gap: clamp(12px, 1.18vw, 30px);
+    counter-reset: hiw-step;
+  }
+
+  .hiw-{{ section.id }} .step {
+    position: relative;
+    padding: clamp(22px, 2vw, 51px);
+    background: {{ s.card_bg }};
+    border-top: 3px solid {{ s.accent_color }};
+  }
+  .hiw-{{ section.id }} .num {
+    display: block;
+    margin-bottom: clamp(18px, 2vw, 51px);
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(40px, 3.9vw, 100px);
+    line-height: 1;
+    font-weight: 800;
+    color: {{ s.accent_color }};
+  }
+  .hiw-{{ section.id }} .step-title {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(19px, 1.53vw, 39px);
+    line-height: 1.2;
+    font-weight: 700;
+    color: {{ s.heading_color }};
+    margin: 0 0 clamp(10px, 0.97vw, 25px);
+  }
+  .hiw-{{ section.id }} .step-text {
+    font-size: clamp(14px, 1.04vw, 27px);
+    line-height: 1.6;
+    color: {{ s.text_color }};
+  }
+  .hiw-{{ section.id }} .step-text p { margin: 0; }
+  .hiw-{{ section.id }} .step-text p + p { margin-top: 0.7em; }
+
+  .hiw-{{ section.id }} .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+    margin-top: clamp(28px, 2.8vw, 72px);
+  }
+  .hiw-{{ section.id }} .note {
+    flex: 1 1 360px;
+    max-width: 52em;
+    margin: 0;
+    font-size: clamp(14px, 1.04vw, 27px);
+    line-height: 1.6;
+    color: {{ s.text_color }};
+  }
+  .hiw-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 3.9vw, 100px);
+    min-height: clamp(48px, 3.4vw, 87px);
+    padding: 0 clamp(16px, 1.39vw, 36px);
+    background: {{ s.btn_bg }};
+    color: {{ s.btn_text }};
+    font-size: clamp(14px, 1.04vw, 27px);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .hiw-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    transition: translate .25s ease;
+  }
+  .hiw-{{ section.id }} .btn:hover { background: {{ s.accent_color }}; color: #ffffff; }
+  .hiw-{{ section.id }} .btn:hover svg { translate: 4px 0; }
+  .hiw-{{ section.id }} .btn:focus-visible { outline: 2px solid {{ s.accent_color }}; outline-offset: 3px; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .hiw-{{ section.id }} .steps { grid-template-columns: repeat({{ cols | at_most: 2 }}, minmax(0, 1fr)); }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .hiw-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .hiw-{{ section.id }} .steps { grid-template-columns: 1fr; }
+    .hiw-{{ section.id }} .btn { width: 100%; }
+  }
+</style>
+
+<div class="hiw-{{ section.id }}">
+  <div class="inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="eyebrow">{{ s.eyebrow }}</p>
+    {%- endif -%}
+    {%- if s.heading != blank -%}
+      <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+    {%- endif -%}
+    {%- if s.text != blank -%}
+      <p class="text">{{ s.text | newline_to_br }}</p>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ol class="steps" role="list">
+        {%- for block in section.blocks -%}
+          <li class="step" {{ block.shopify_attributes }}>
+            <span class="num" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+            {%- if block.settings.title != blank -%}
+              <h3 class="step-title"><span class="visually-hidden">Step {{ forloop.index }}: </span>{{ block.settings.title }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="step-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+
+    {%- if s.note != blank or s.btn_label != blank -%}
+      <div class="foot">
+        {%- if s.note != blank -%}
+          <p class="note">{{ s.note }}</p>
+        {%- endif -%}
+        {%- if s.btn_label != blank -%}
+          <a class="btn" {% if s.btn_link != blank %}href="{{ s.btn_link }}"{% endif %}>
+            {{ s.btn_label }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "How it works",
+  "tag": "section",
+  "class": "section-how-it-works",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "How it works" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Three steps to a fair offer." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "From the first photo to cash or store credit, we keep it simple." },
+    { "type": "text", "id": "note", "label": "Note under the steps" },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Start my evaluation" },
+    { "type": "url", "id": "btn_link", "label": "Button link", "info": "Use #evaluation-form to jump to the form on the same page." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "card_bg", "label": "Step background", "default": "#141414" },
+    { "type": "color", "id": "heading_color", "label": "Headings", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#b5b5b5" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#fb0101" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#ffffff" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#000000" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 80 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Tell us what you have" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Fill out the form or stop by the shop.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "How it works",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Tell us what you have", "text": "<p>Fill out the form with a few details and, if you can, photos of your highlights: rookies, stars, graded cards, sealed product and full sets.</p>" } },
+        { "type": "step", "settings": { "title": "We take a look", "text": "<p>Our team reviews your request and reaches out. For bigger collections we’ll set a time for you to bring them to the shop so every card can be checked in hand.</p>" } },
+        { "type": "step", "settings": { "title": "Get your offer", "text": "<p>You get a fair offer based on real sales data and condition. Take cash or store credit, or simply keep the cards. The choice is yours.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

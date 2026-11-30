@@ -1,0 +1,366 @@
+{%- assign uid = section.id -%}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  body {
+   background:#0a0a0a;
+   }
+  #cb-{{ uid }} {
+    --bg: {{ section.settings.bg_color }};
+    --text: {{ section.settings.text_color }};
+    --sub: {{ section.settings.sub_color }};
+    --accent: {{ section.settings.accent_color }};
+    --line: {{ section.settings.line_color }};
+    --panel: {{ section.settings.panel_bg }};
+    --panel-text: {{ section.settings.panel_text }};
+    --input-bg: {{ section.settings.input_bg }};
+    --input-text: {{ section.settings.input_text }};
+    --btn-bg: {{ section.settings.btn_bg }};
+    --btn-text: {{ section.settings.btn_text }};
+    font-family: 'Montserrat', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    border-top: 4px solid var(--accent);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+    padding-left: {{ section.settings.padding_left }}px;
+    padding-right: {{ section.settings.padding_right }}px;
+  }
+  #cb-{{ uid }} * { box-sizing: border-box; }
+  #cb-{{ uid }} h1, #cb-{{ uid }} h2, #cb-{{ uid }} h3, #cb-{{ uid }} p, #cb-{{ uid }} a, #cb-{{ uid }} span, #cb-{{ uid }} label, #cb-{{ uid }} input, #cb-{{ uid }} button { font-family: 'Montserrat', sans-serif; }
+  #cb-{{ uid }} .cb-wrap { max-width: 1440px; margin: 0 auto; }
+
+  #cb-{{ uid }} .cb-header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  #cb-{{ uid }} .cb-logo { display: block; line-height: 0; text-decoration: none; color: var(--text); }
+  #cb-{{ uid }} .cb-logo img { width: {{ section.settings.logo_width }}px; max-width: 100%; height: auto; display: block; }
+  #cb-{{ uid }} .cb-logo-text { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; line-height: 1; }
+  #cb-{{ uid }} .cb-top-text { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin: 0; }
+
+  #cb-{{ uid }} .cb-hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: center; padding: 45px 0 59px; }
+  #cb-{{ uid }} .cb-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); margin: 0 0 28px; }
+  #cb-{{ uid }} .cb-heading { font-size: 86px; line-height: 1; font-weight: 600; text-transform: uppercase; margin: 0; color: var(--text); }
+  #cb-{{ uid }} .cb-heading span { display: block; color: var(--accent); font-size: 86px; line-height: 1; font-weight: 500; text-transform: uppercase; }
+  #cb-{{ uid }} .cb-desc { font-size: 17px; line-height: 1.65; color: var(--sub); margin: 36px 0 0; white-space: pre-line; }
+  #cb-{{ uid }} .cb-form-title { font-size: 20px; font-weight: 700; margin: 42px 0 22px; color: var(--text); }
+  #cb-{{ uid }} .cb-label { display: block; font-size: 12px; font-weight: 400; color: var(--text); margin-bottom: 10px; }
+  #cb-{{ uid }} .cb-field { display: flex; align-items: stretch; gap: 10px; background: var(--input-bg); border-radius: 14px; padding: 8px; max-width: 580px; height: 66px; }
+  #cb-{{ uid }} .cb-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--input-text); font-size: 15px; padding: 0 14px; font-weight: 400; }
+  #cb-{{ uid }} .cb-input::placeholder { color: var(--sub); opacity: 0.8; font-family: 'Montserrat', sans-serif; }
+  #cb-{{ uid }} .cb-notify { display: inline-flex; align-items: center; gap: 14px; background: var(--btn-bg); color: var(--btn-text); border: 0; border-radius: 10px; padding: 0 28px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  #cb-{{ uid }} .cb-note { font-size: 11px; color: var(--sub); margin: 16px 0 0; }
+  #cb-{{ uid }} .cb-msg { font-size: 13px; margin: 14px 0 0; color: var(--text); }
+  #cb-{{ uid }} .cb-error { color: var(--accent); }
+
+  #cb-{{ uid }} .cb-right { width: 100%; }
+  #cb-{{ uid }} .cb-image-wrap { position: relative; width: {{ section.settings.image_size }}%; margin-left: {{ section.settings.image_size | minus: 100 | divided_by: 2.0 | times: -1 }}%; }
+  #cb-{{ uid }} .cb-image-link { display: block; line-height: 0; }
+  #cb-{{ uid }} .cb-hero-image { width: 100%; height: auto; display: block; }
+  #cb-{{ uid }} .cb-circle { position: absolute; right: 8.2%; bottom: -5.8%; width: 9.4%; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--accent); color: #ffffff; display: flex; align-items: center; justify-content: center; text-decoration: none; z-index: 3; }
+  #cb-{{ uid }} .cb-circle svg { width: 40%; height: 40%; }
+  #cb-{{ uid }} .cb-tagline { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin: 26px 0 0 30px; }
+
+  #cb-{{ uid }} .cb-shop { display: grid; grid-template-columns: 1.1fr 295px 1px 1.2fr; gap: 40px; align-items: center; background: var(--panel); color: var(--panel-text); border-radius: 22px; padding: 36px 40px; }
+  #cb-{{ uid }} .cb-shop-title { font-size: 25px; font-weight: 700; text-transform: uppercase; margin: 0 0 18px; color: var(--panel-text); }
+  #cb-{{ uid }} .cb-address { font-size: 15px; line-height: 1.7; color: var(--sub); margin: 0; white-space: pre-line; font-weight: 400; }
+  #cb-{{ uid }} .cb-directions { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 700; color: var(--panel-text); text-decoration: none; margin-top: 26px; }
+  #cb-{{ uid }} .cb-directions svg { color: var(--accent); }
+  #cb-{{ uid }} .cb-social { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+  #cb-{{ uid }} .cb-social-link { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; color: var(--panel-text); text-decoration: none; transition: background .2s ease, border-color .2s ease; }
+  #cb-{{ uid }} .cb-social-link svg { width: 18px; height: 18px; display: block; }
+  #cb-{{ uid }} .cb-social-link:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  #cb-{{ uid }} .cb-map { display: block; width: 295px; height: 160px; border: 2px solid var(--accent); border-radius: 8px; overflow: hidden; background: var(--input-bg); }
+  #cb-{{ uid }} .cb-map iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #cb-{{ uid }} .cb-divider { width: 1px; height: 120px; background: var(--line); }
+  #cb-{{ uid }} .cb-hours-title { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin: 0 0 20px; }
+  #cb-{{ uid }} .cb-hours-row { display: flex; justify-content: space-between; gap: 20px; font-size: 15px; margin-bottom: 12px; }
+  #cb-{{ uid }} .cb-hours-row:last-child { margin-bottom: 0; }
+  #cb-{{ uid }} .cb-day { color: var(--sub); }
+  #cb-{{ uid }} .cb-time { color: var(--panel-text); font-weight: 700; }
+
+  #cb-{{ uid }} .cb-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 28px; font-size: 11px; color: var(--sub); }
+  #cb-{{ uid }} .cb-footer-right { font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); font-size: 11px;}
+
+  @media (max-width: 989px) {
+    #cb-{{ uid }} .cb-hero { grid-template-columns: 1fr; gap: 48px; padding: 48px 0 40px; }
+    #cb-{{ uid }} .cb-heading { font-size: 64px; }
+    #cb-{{ uid }} .cb-image-wrap { width: 100%; margin-left: 0; }
+    #cb-{{ uid }} .cb-shop { grid-template-columns: 1fr; gap: 28px; }
+    #cb-{{ uid }} .cb-divider { width: 100%; height: 1px; }
+    #cb-{{ uid }} .cb-map { width: 100%; max-width: 420px; }
+  }
+  @media (max-width: 749px) {
+    
+    #cb-{{ uid }} {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      padding-left: {{ section.settings.padding_left_mobile }}px;
+      padding-right: {{ section.settings.padding_right_mobile }}px;
+    }
+    #cb-{{ uid }} .cb-header { padding: 20px 0; gap: 12px; }
+    #cb-{{ uid }} .cb-logo img { width: {{ section.settings.logo_width_mobile }}px; }
+    #cb-{{ uid }} .cb-top-text { font-size: 9px; text-align: right; }
+    #cb-{{ uid }} .cb-hero { padding: 36px 0 32px; gap: 40px; }
+    #cb-{{ uid }} .cb-heading { font-size: 40px; }
+    #cb-{{ uid }} .cb-eyebrow { margin-bottom: 24px; }
+    #cb-{{ uid }} .cb-desc { font-size: 15px; margin-top: 28px; }
+    #cb-{{ uid }} .cb-form-title { font-size: 18px; margin: 36px 0 18px; }
+    #cb-{{ uid }} .cb-field { height: 58px; }
+    #cb-{{ uid }} .cb-notify { padding: 0 16px; gap: 8px; font-size: 13px; }
+    #cb-{{ uid }} .cb-tagline { margin-left: 4px; }
+    #cb-{{ uid }} .cb-shop { padding: 24px 20px; }
+    #cb-{{ uid }} .cb-shop-title { font-size: 20px; }
+    #cb-{{ uid }} .cb-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+    @media (max-width: 530px) { 
+     #cb-{{ uid }}     .cb-heading span  {
+    font-size: 34px;
+}
+  
+  }
+</style>
+
+<section id="cb-{{ uid }}" class="cb-section">
+  <div class="cb-wrap">
+
+    <div class="cb-header">
+      <a class="cb-logo" href="{{ routes.root_url }}">
+        {%- if section.settings.logo != blank -%}
+          {{ section.settings.logo | image_url: width: 600 | image_tag: loading: 'eager', alt: shop.name }}
+        {%- else -%}
+          <span class="cb-logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+      {%- if section.settings.top_text != blank -%}
+        <p class="cb-top-text">{{ section.settings.top_text }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="cb-hero">
+      <div class="cb-left">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="cb-eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        <h1 class="cb-heading">
+          {{ section.settings.heading_1 }}
+          <span>{{ section.settings.heading_2 }}</span>
+        </h1>
+        {%- if section.settings.description != blank -%}
+          <p class="cb-desc">{{ section.settings.description }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.form_title != blank -%}
+          <h2 class="cb-form-title">{{ section.settings.form_title }}</h2>
+        {%- endif -%}
+
+        {% form 'customer', class: 'cb-form' %}
+          <input type="hidden" name="contact[tags]" value="coming-soon">
+          <label class="cb-label" for="cb-email-{{ uid }}">{{ section.settings.email_label }}</label>
+          <div class="cb-field">
+            <input id="cb-email-{{ uid }}" class="cb-input" type="email" name="contact[email]" placeholder="{{ section.settings.placeholder }}" value="{{ form.email }}" autocomplete="email" required>
+            <button type="submit" class="cb-notify">
+              {{ section.settings.button_label }}
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M5 3h8v8"/></svg>
+            </button>
+          </div>
+          {%- if form.posted_successfully? -%}
+            <p class="cb-msg">{{ section.settings.success_message }}</p>
+          {%- endif -%}
+          {%- if form.errors -%}
+            <p class="cb-msg cb-error">{{ form.errors | default_errors }}</p>
+          {%- endif -%}
+        {% endform %}
+        {%- if section.settings.form_note != blank -%}
+          <p class="cb-note">{{ section.settings.form_note }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="cb-right">
+        <div class="cb-image-wrap">
+          <a class="cb-image-link" href="{{ section.settings.card_link | default: '#' }}">
+            {%- if section.settings.hero_image != blank -%}
+              {{ section.settings.hero_image | image_url: width: 1800 | image_tag: loading: 'eager', class: 'cb-hero-image', alt: section.settings.card_caption }}
+            {%- endif -%}
+          </a>
+          <a class="cb-circle" href="{{ section.settings.card_link | default: '#' }}" aria-label="{{ section.settings.card_caption }}">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M5 3h8v8"/></svg>
+          </a>
+        </div>
+        {%- if section.settings.tagline != blank -%}
+          <p class="cb-tagline">{{ section.settings.tagline }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="cb-shop">
+      <div class="cb-shop-info">
+        <h2 class="cb-shop-title">{{ section.settings.shop_title }}</h2>
+        <p class="cb-address">{{ section.settings.address }}</p>
+        {%- if section.settings.directions_label != blank -%}
+          <a class="cb-directions" href="{{ section.settings.directions_link | default: '#' }}" target="_blank" rel="noopener">
+            {{ section.settings.directions_label }}
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13L13 3M5 3h8v8"/></svg>
+          </a>
+        {%- endif -%}
+
+        {%- if section.settings.social_instagram != blank or section.settings.social_facebook != blank or section.settings.social_twitter != blank -%}
+          <div class="cb-social">
+            {%- if section.settings.social_instagram != blank -%}
+              <a class="cb-social-link" href="{{ section.settings.social_instagram }}" target="_blank" rel="noopener" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if section.settings.social_facebook != blank -%}
+              <a class="cb-social-link" href="{{ section.settings.social_facebook }}" target="_blank" rel="noopener" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if section.settings.social_twitter != blank -%}
+              <a class="cb-social-link" href="{{ section.settings.social_twitter }}" target="_blank" rel="noopener" aria-label="Twitter">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.map_embed != blank -%}
+        {%- assign map_src = section.settings.map_embed -%}
+      {%- else -%}
+        {%- assign map_query = section.settings.address | newline_to_br | strip_newlines | replace: '<br />', ', ' | url_encode -%}
+        {%- assign map_src = 'https://www.google.com/maps?q=' | append: map_query | append: '&output=embed' -%}
+      {%- endif -%}
+
+      <div class="cb-map">
+        <iframe
+          src="{{ map_src | escape }}"
+          title="Shop location map"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+
+      <div class="cb-divider"></div>
+
+      <div class="cb-hours">
+        <p class="cb-hours-title">{{ section.settings.hours_title }}</p>
+        {%- for block in section.blocks -%}
+          <div class="cb-hours-row" {{ block.shopify_attributes }}>
+            <span class="cb-day">{{ block.settings.day }}</span>
+            <span class="cb-time">{{ block.settings.time }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="cb-footer">
+      <span class="cb-footer-left">{{ section.settings.footer_left }}</span>
+      <span class="cb-footer-right">{{ section.settings.footer_right }}</span>
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Coming soon page",
+  "tag": "div",
+  "class": "coming-soon-section",
+  "max_blocks": 7,
+  "settings": [
+    { "type": "header", "content": "Top bar" },
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "range", "id": "logo_width", "label": "Logo width desktop", "min": 80, "max": 400, "step": 5, "unit": "px", "default": 180 },
+    { "type": "range", "id": "logo_width_mobile", "label": "Logo width mobile", "min": 60, "max": 240, "step": 5, "unit": "px", "default": 120 },
+    { "type": "text", "id": "top_text", "label": "Top right text", "default": "Where the hobby starts." },
+
+    { "type": "header", "content": "Hero left" },
+    { "type": "text", "id": "eyebrow", "label": "Small top text", "default": "Coming soon" },
+    { "type": "text", "id": "heading_1", "label": "Heading line 1 (white)", "default": "Our website" },
+    { "type": "text", "id": "heading_2", "label": "Heading line 2 (red)", "default": "is on it's way" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "A new home for your hobby.\nSports cards, TCG, and a community of collectors." },
+    { "type": "text", "id": "form_title", "label": "Form title", "default": "Get notified when the site launches" },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "Email address" },
+    { "type": "text", "id": "placeholder", "label": "Email placeholder", "default": "Enter your email" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Notify me" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks! We will let you know when we launch." },
+    { "type": "text", "id": "form_note", "label": "Small note", "default": "By signing up, you agree to receive launch news and shop updates. Unsubscribe anytime." },
+
+    { "type": "header", "content": "Hero right" },
+    { "type": "image_picker", "id": "hero_image", "label": "Complete image (red card, frame and caption, without the arrow button)" },
+    { "type": "range", "id": "image_size", "label": "Image size", "min": 80, "max": 160, "step": 5, "unit": "%", "default": 120 },
+    { "type": "text", "id": "card_caption", "label": "Image alt text", "default": "Sports cards + TCG" },
+    { "type": "url", "id": "card_link", "label": "Image and round arrow button link" },
+    { "type": "text", "id": "tagline", "label": "Text under image", "default": "Your first pack. Your next grail." },
+
+    { "type": "header", "content": "Shop box" },
+    { "type": "text", "id": "shop_title", "label": "Title", "default": "Come by the shop." },
+    { "type": "textarea", "id": "address", "label": "Address", "default": "6109 Hickory Flat Hwy\nCanton, GA 30115" },
+    { "type": "text", "id": "directions_label", "label": "Directions label", "default": "Get directions" },
+    { "type": "url", "id": "directions_link", "label": "Directions link" },
+    {
+      "type": "text",
+      "id": "map_embed",
+      "label": "Google Maps embed URL (src only, not the full iframe)",
+      "info": "Leave empty to auto-center the map on the Address above.",
+      "default": "https://www.google.com/maps/embed?pb=!1m12!1m8!1m3!1d422351.5621284307!2d-84.6120429!3d34.207144!3m2!1i1024!2i768!4f13.1!2m1!1scard%20stores%20in%20canton%20georgia!5e0!3m2!1sen!2s!4v1791839505976!5m2!1sen!2s"
+    },
+    { "type": "text", "id": "hours_title", "label": "Hours title", "default": "Shop hours" },
+    { "type": "header", "content": "Social media" },
+    { "type": "url", "id": "social_instagram", "label": "Instagram link", "info": "Leave empty to hide the icon." },
+    { "type": "url", "id": "social_facebook", "label": "Facebook link", "info": "Leave empty to hide the icon." },
+    { "type": "url", "id": "social_twitter", "label": "Twitter / X link", "info": "Leave empty to hide the icon." },
+    { "type": "header", "content": "Footer" },
+    { "type": "text", "id": "footer_left", "label": "Left text", "default": "© 2026 Cards 101. All rights reserved." },
+    { "type": "text", "id": "footer_right", "label": "Right text", "default": "Where the hobby starts." },
+
+    { "type": "header", "content": "Spacing desktop" },
+    { "type": "range", "id": "padding_top", "label": "Top space", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom space", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_left", "label": "Left space", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_right", "label": "Right space", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+
+    { "type": "header", "content": "Spacing mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top space", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom space", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_left_mobile", "label": "Left space", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 20 },
+    { "type": "range", "id": "padding_right_mobile", "label": "Right space", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 20 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Section background", "default": "#0a0a0a" },
+    { "type": "color", "id": "text_color", "label": "Main text", "default": "#ffffff" },
+    { "type": "color", "id": "sub_color", "label": "Small and grey text", "default": "#a3a3a3" },
+    { "type": "color", "id": "accent_color", "label": "Red accent (also the round arrow button)", "default": "#ff0000" },
+    { "type": "color", "id": "line_color", "label": "Lines", "default": "#2a2a2a" },
+    { "type": "color", "id": "input_bg", "label": "Email field background", "default": "#1a1a1a" },
+    { "type": "color", "id": "input_text", "label": "Email field text", "default": "#ffffff" },
+    { "type": "color", "id": "btn_bg", "label": "Notify button background", "default": "#ff0000" },
+    { "type": "color", "id": "btn_text", "label": "Notify button text", "default": "#ffffff" },
+    { "type": "color", "id": "panel_bg", "label": "Shop box background", "default": "#1a1a1a" },
+    { "type": "color", "id": "panel_text", "label": "Shop box text", "default": "#ffffff" }
+  ],
+  "blocks": [
+    {
+      "type": "hours",
+      "name": "Shop hours row",
+      "settings": [
+        { "type": "text", "id": "day", "label": "Day", "default": "Tuesday-Saturday" },
+        { "type": "text", "id": "time", "label": "Time", "default": "11am-7pm" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Coming soon page",
+      "blocks": [
+        { "type": "hours", "settings": { "day": "Tuesday-Saturday", "time": "11am-7pm" } },
+        { "type": "hours", "settings": { "day": "Sunday", "time": "12pm-6pm" } },
+        { "type": "hours", "settings": { "day": "Monday", "time": "Closed" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

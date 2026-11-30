@@ -1,0 +1,487 @@
+{%- liquid
+  assign s = block.settings
+  assign product_resource = closest.product
+
+  assign show_location = false
+  if s.show_location and s.location_text != blank
+    assign show_location = true
+  endif
+
+  assign show_details = false
+  if s.show_details and product_resource.description != blank
+    assign show_details = true
+  endif
+
+  assign show_shipping = false
+  if s.shipping_content != blank
+    assign show_shipping = true
+  endif
+
+  assign show_help = false
+  if s.help_content != blank
+    assign show_help = true
+  endif
+
+  assign has_content = false
+  if show_location or show_details or show_shipping or show_help
+    assign has_content = true
+  endif
+
+  assign line_style = ''
+  if s.line_color != blank
+    assign line_style = 'border-color: ' | append: s.line_color | append: ';'
+  endif
+-%}
+
+{%- if has_content -%}
+  <pha-accordion
+    class="pha spacing-style"
+    data-block-id="{{ block.id }}"
+    style="
+      {% render 'spacing-style', settings: s %}
+      {% if s.text_color != blank %}color: {{ s.text_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {%- if show_location -%}
+      <p class="pha__location">
+        <svg
+          class="pha__pin"
+          {% if s.accent_color != blank %}style="color: {{ s.accent_color }};"{% endif %}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        ><path d="M12 22s-7-5.6-7-12a7 7 0 0 1 14 0c0 6.4-7 12-7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <span>{{ s.location_text | escape }}</span>
+      </p>
+    {%- endif -%}
+
+    {%- if show_details or show_shipping or show_help -%}
+      <div class="pha__list" style="{{ line_style }}">
+        {%- assign rendered = 0 -%}
+
+        {%- for row in (1..3) -%}
+          {%- liquid
+            assign row_title = ''
+            assign row_html = ''
+
+            case row
+              when 1
+                if show_details
+                  assign row_title = s.details_title
+                  assign row_html = product_resource.description
+                endif
+              when 2
+                if show_shipping
+                  assign row_title = s.shipping_title
+                  assign row_html = s.shipping_content
+                endif
+              when 3
+                if show_help
+                  assign row_title = s.help_title
+                  assign row_html = s.help_content
+                endif
+            endcase
+
+            assign is_open = false
+            if s.open_first and rendered == 0
+              assign is_open = true
+            endif
+          -%}
+
+          {%- if row_title != blank and row_html != blank -%}
+            {%- assign rendered = rendered | plus: 1 -%}
+            <div class="pha__item{% if is_open %} is-open{% endif %}" style="{{ line_style }}">
+              <h3 class="pha__heading">
+                <button
+                  type="button"
+                  class="pha__trigger"
+                  id="pha-{{ block.id }}-t{{ row }}"
+                  aria-expanded="{{ is_open }}"
+                  aria-controls="pha-{{ block.id }}-p{{ row }}"
+                  {% if s.heading_color != blank %}style="color: {{ s.heading_color }};"{% endif %}
+                >
+                  <span>{{ row_title | escape }}</span>
+                  <span class="pha__icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="pha__panel"
+                id="pha-{{ block.id }}-p{{ row }}"
+                role="region"
+                aria-labelledby="pha-{{ block.id }}-t{{ row }}"
+              >
+                <div class="pha__panel-inner">
+                  <div class="pha__content">{{ row_html }}</div>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </pha-accordion>
+
+  <noscript>
+    <style>
+      .pha__panel {
+        grid-template-rows: 1fr;
+        visibility: visible;
+      }
+    </style>
+  </noscript>
+{%- endif -%}
+
+{% stylesheet %}
+  pha-accordion {
+  display: block;
+  width: 100%;
+  color: #6b6b6b;
+  font-size: 14px;
+  line-height: 1.4;
+}
+pha-accordion * {
+  box-sizing: border-box;
+}
+.pha__location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  font-size: inherit;
+  line-height: 1.4;
+}
+.pha__pin {
+  flex: none;
+  width: 14px;
+  height: 16px;
+  color: #fb0101;
+}
+.pha__list {
+  border-top: 1px solid #eaeae7;
+}
+.pha__item {
+  border-bottom: 1px solid #eaeae7;
+}
+.pha__heading {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.pha__trigger {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 13px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.pha__trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.pha__icon {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+.pha__icon::before,
+.pha__icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: translateY(-50%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pha__icon::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+.pha__item.is-open .pha__icon::after {
+  transform: translateY(-50%) rotate(0deg);
+}
+.pha__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.35s;
+}
+.pha__item.is-open .pha__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.pha__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.pha__content {
+  padding: 4px 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pha__content > :first-child {
+  margin-top: 0;
+}
+.pha__content > :last-child {
+  margin-bottom: 0;
+}
+.pha__content p,
+.pha__content li {
+  font-size: inherit;
+  line-height: inherit;
+}
+.pha__content p {
+  margin: 0 0 0.8em;
+}
+.pha__content a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (min-width: 750px) {
+  pha-accordion {
+    font-size: clamp(14px, 1.161vw, 29.6px);
+  }
+  .pha__location {
+    gap: clamp(12px, 1.032vw, 26.3px);
+    margin-bottom: clamp(20px, 1.677vw, 42.8px);
+  }
+  .pha__pin {
+    width: clamp(14px, 0.968vw, 24.7px);
+    height: clamp(16px, 1.161vw, 29.6px);
+  }
+  .pha__trigger {
+    gap: clamp(16px, 1.032vw, 26.3px);
+    padding: clamp(7px, 0.613vw, 15.6px) 0;
+  }
+  .pha__icon {
+    width: clamp(10px, 0.774vw, 19.7px);
+    height: clamp(10px, 0.774vw, 19.7px);
+  }
+  .pha__icon::before,
+  .pha__icon::after {
+    height: clamp(1px, 0.097vw, 2.5px);
+  }
+  .pha__content {
+    padding: clamp(4px, 0.26vw, 6.6px) 0 clamp(18px, 1.55vw, 39.5px);
+    font-size: clamp(14px, 1.097vw, 28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pha__panel,
+  .pha__icon::before,
+  .pha__icon::after {
+    transition: none;
+  }
+}
+
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('pha-accordion')) {
+    class PhaAccordion extends HTMLElement {
+      connectedCallback() {
+        this.addEventListener('click', this.#onClick);
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('click', this.#onClick);
+      }
+
+      #onClick = (event) => {
+        const button = event.target.closest('.pha__trigger');
+        if (!button || !this.contains(button)) return;
+
+        const item = button.closest('.pha__item');
+        const open = !item.classList.contains('is-open');
+        item.classList.toggle('is-open', open);
+        button.setAttribute('aria-expanded', String(open));
+      };
+    }
+
+    customElements.define('pha-accordion', PhaAccordion);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Product help accordion",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Location line"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_location",
+      "label": "Show location line",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "location_text",
+      "label": "Location text",
+      "default": "Questions? Visit Cards 101 in Canton, GA."
+    },
+    {
+      "type": "header",
+      "content": "Row 1: Product details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_details",
+      "label": "Show row",
+      "info": "The content is the product description. The row is hidden when a product has no description.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "details_title",
+      "label": "Title",
+      "default": "Product details"
+    },
+    {
+      "type": "header",
+      "content": "Row 2: Shipping"
+    },
+    {
+      "type": "text",
+      "id": "shipping_title",
+      "label": "Title",
+      "default": "Shipping & returns"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_content",
+      "label": "Content",
+      "info": "The row is hidden when this is empty.",
+      "default": "<p>Add your shipping and returns information here.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Row 3: Help"
+    },
+    {
+      "type": "text",
+      "id": "help_title",
+      "label": "Title",
+      "default": "Need a hand?"
+    },
+    {
+      "type": "richtext",
+      "id": "help_content",
+      "label": "Content",
+      "info": "The row is hidden when this is empty.",
+      "default": "<p>Add your contact details here.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Open the first row by default",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Pin icon",
+      "placeholder": "Default (red)"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Row titles and plus icon",
+      "placeholder": "Default (black)"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "placeholder": "Default (gray)"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Lines",
+      "placeholder": "Default (light gray)"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+   "presets": [
+    {
+      "name": "custom faqs",
+    }
+  ]
+ 
+}
+{% endschema %}

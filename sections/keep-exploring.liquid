@@ -1,0 +1,514 @@
+{%- comment -%}
+  Section: Keep exploring (product recommendations)
+  File: sections/keep-exploring.liquid
+  Uses the shared c101-product-card snippet, so cards match the collection page.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign limit = s.products_to_show
+  assign current_id = product.id | default: 0
+
+  # Products to show: Shopify recommendations when this is the async request, otherwise the fallback collection
+  assign use_recs = false
+  if s.source != 'collection' and recommendations.performed? and recommendations.products_count > 0
+    assign use_recs = true
+  endif
+
+  assign fetch_recs = false
+  if s.source != 'collection' and recommendations.performed? == false and product != blank
+    assign fetch_recs = true
+  endif
+
+  assign recs_url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: limit | append: '&intent=' | append: s.source
+-%}
+
+<style>
+  .ke-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+    --c101-bg: {{ s.card_bg }};
+    --c101-heading: {{ s.heading_color }};
+    --c101-text: {{ s.text_color }};
+    --c101-border: {{ s.border_color }};
+    --c101-accent: {{ s.accent_color }};
+    --c101-panel: #f4f4f2;
+    --c101-speed: {{ s.hover_speed }}s;
+    --c101-media-ratio: {{ s.media_ratio }};
+  }
+  .ke-{{ section.id }} * { box-sizing: border-box; }
+
+  .ke-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .ke-{{ section.id }} .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(24px, 2.6vw, 66px);
+  }
+
+  .ke-{{ section.id }} .eyebrow {
+    margin: 0 0 clamp(12px, 1.1vw, 28px);
+    font-size: clamp(11px, 0.84vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: {{ s.accent_color }};
+  }
+
+  .ke-{{ section.id }} .heading {
+    margin: 0;
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(30px, 3vw, 77px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: {{ s.heading_color }};
+  }
+
+  .ke-{{ section.id }} .sub {
+    margin: clamp(10px, 1.1vw, 28px) 0 0;
+    font-size: clamp(15px, 1.13vw, 29px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+  }
+
+  .ke-{{ section.id }} .link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: clamp(24px, 3.9vw, 100px);
+    min-height: clamp(48px, 3.38vw, 87px);
+    padding: 0 clamp(16px, 1.37vw, 35px);
+    border: 1px solid #cfcfcf;
+    font-size: clamp(14px, 1.06vw, 27px);
+    font-weight: 700;
+    color: {{ s.heading_color }};
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .ke-{{ section.id }} .link svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    transition: translate .25s ease;
+  }
+  .ke-{{ section.id }} .link:hover {
+    background: {{ s.heading_color }};
+    border-color: {{ s.heading_color }};
+    color: {{ s.bg_color }};
+  }
+  .ke-{{ section.id }} .link:hover svg { translate: 4px 0; }
+  .ke-{{ section.id }} .link:focus-visible { outline: 2px solid {{ s.accent_color }}; outline-offset: 2px; }
+
+  .ke-{{ section.id }} .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat({{ s.columns }}, minmax(0, 1fr));
+    gap: clamp(16px, 1.75vw, 45px);
+  }
+  .ke-{{ section.id }} .grid > li { min-width: 0; }
+
+  .ke-{{ section.id }} .loading {
+    min-height: clamp(300px, 32vw, 820px);
+  }
+
+  @media (max-width: 1100px) {
+    .ke-{{ section.id }} .grid { grid-template-columns: repeat({{ s.columns | at_most: 3 }}, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 749px) {
+    .ke-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .ke-{{ section.id }} .head {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .ke-{{ section.id }} .link { order: 3; }
+    .ke-{{ section.id }} .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+</style>
+
+<c101-keep-exploring
+  class="ke-{{ section.id }}"
+  {% if fetch_recs %}data-url="{{ recs_url }}"{% endif %}
+>
+  <div class="inner">
+    <div class="head">
+      <div class="intro">
+        {%- if s.eyebrow != blank -%}
+          <p class="eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="heading">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.subtext != blank -%}
+          <p class="sub">{{ s.subtext }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if s.link_label != blank and s.link_url != blank -%}
+        <a class="link" href="{{ s.link_url }}">
+          {{ s.link_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div data-ke-results>
+           {%- if fetch_recs -%}
+        <div class="loading" aria-hidden="true"></div>
+        {%- comment -%} Card ko ek baar hidden render karte hain taake card ka CSS page par load ho {%- endcomment -%}
+        <div hidden aria-hidden="true" inert>
+          {% render 'c101-product-card',
+            product: product,
+            section_id: section.id,
+            badge_metafield: s.badge_metafield,
+            badge_default_text: s.badge_default_text,
+            label_metafield: s.label_metafield,
+            release_metafield: s.release_metafield,
+            release_label: s.release_label,
+            choose_label: s.choose_label,
+            sizes: '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 50vw'
+          %}
+        </div>
+    
+      {%- else -%}
+        {%- assign shown = 0 -%}
+        <ul class="grid" role="list">
+          {%- if use_recs -%}
+            {%- for item in recommendations.products limit: limit -%}
+              <li>
+                {% render 'c101-product-card',
+                  product: item,
+                  section_id: section.id,
+                  badge_metafield: s.badge_metafield,
+                  badge_default_text: s.badge_default_text,
+                  label_metafield: s.label_metafield,
+                  release_metafield: s.release_metafield,
+                  release_label: s.release_label,
+                  choose_label: s.choose_label,
+                  sizes: '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 50vw'
+                %}
+              </li>
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endfor -%}
+          {%- elsif s.fallback_collection != blank -%}
+            {%- for item in s.fallback_collection.products -%}
+              {%- if item.id == current_id -%}{%- continue -%}{%- endif -%}
+              {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+              <li>
+                {% render 'c101-product-card',
+                  product: item,
+                  section_id: section.id,
+                  badge_metafield: s.badge_metafield,
+                  badge_default_text: s.badge_default_text,
+                  label_metafield: s.label_metafield,
+                  release_metafield: s.release_metafield,
+                  release_label: s.release_label,
+                  choose_label: s.choose_label,
+                  sizes: '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 50vw'
+                %}
+              </li>
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+        {%- if shown == 0 -%}
+          <span data-ke-empty hidden></span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</c101-keep-exploring>
+
+{% javascript %}
+  (() => {
+    /* ---------- Keep exploring: loads Shopify recommendations after the page ---------- */
+    if (!customElements.get('c101-keep-exploring')) {
+      class C101KeepExploring extends HTMLElement {
+        connectedCallback() {
+          const url = this.dataset.url;
+          if (!url) {
+            this.#hideIfEmpty(this);
+            return;
+          }
+          if ('IntersectionObserver' in window) {
+            this.io = new IntersectionObserver(
+              (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                  this.io.disconnect();
+                  this.#load(url);
+                }
+              },
+              { rootMargin: '0px 0px 400px 0px' }
+            );
+            this.io.observe(this);
+          } else {
+            this.#load(url);
+          }
+        }
+
+        disconnectedCallback() {
+          this.io?.disconnect();
+        }
+
+        async #load(url) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(response.status);
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const next = doc.querySelector('[data-ke-results]');
+            const current = this.querySelector('[data-ke-results]');
+            if (next && current) current.replaceWith(next);
+            this.#hideIfEmpty(doc);
+          } catch (error) {
+            this.closest('.shopify-section')?.setAttribute('hidden', '');
+          }
+        }
+
+        #hideIfEmpty(scope) {
+          if (scope.querySelector('[data-ke-empty]')) {
+            this.closest('.shopify-section')?.setAttribute('hidden', '');
+          }
+        }
+      }
+      customElements.define('c101-keep-exploring', C101KeepExploring);
+    }
+
+    /* ---------- Variant chooser on product cards ---------- */
+    if (!customElements.get('c101-variant-pick')) {
+      class C101VariantPick extends HTMLElement {
+        connectedCallback() {
+          this.toggle = this.querySelector('[data-c101-pick-open]');
+          this.panel = this.querySelector('.c101-card__pick-panel');
+          this.idInput = this.querySelector('input[name="id"]');
+          this.submit = this.querySelector('.c101-card__pick-submit');
+          this.container = this.querySelector('add-to-cart-component');
+          if (!this.toggle || !this.panel) return;
+
+          this.toggle.addEventListener('click', this.#onToggle);
+          this.panel.addEventListener('click', this.#onPanelClick);
+          this.addEventListener('keydown', this.#onKeydown);
+        }
+
+        disconnectedCallback() {
+          document.removeEventListener('pointerdown', this.#onOutside);
+        }
+
+        #onToggle = () => {
+          if (this.panel.hidden) this.open();
+          else this.close(true);
+        };
+
+        #onPanelClick = (event) => {
+          if (event.target.closest('[data-c101-pick-close]')) {
+            this.close(true);
+            return;
+          }
+          const option = event.target.closest('[data-variant-id]');
+          if (option && !option.disabled) this.#choose(option);
+        };
+
+        #onKeydown = (event) => {
+          if (event.key === 'Escape' && !this.panel.hidden) {
+            event.stopPropagation();
+            this.close(true);
+          }
+        };
+
+        #onOutside = (event) => {
+          if (!this.contains(event.target)) this.close(false);
+        };
+
+        open() {
+          for (const other of document.querySelectorAll('c101-variant-pick')) {
+            if (other !== this && typeof other.close === 'function') other.close(false);
+          }
+          this.panel.hidden = false;
+          this.toggle.setAttribute('aria-expanded', 'true');
+          this.panel.querySelector('.c101-card__pick-option:not(:disabled)')?.focus();
+          document.addEventListener('pointerdown', this.#onOutside);
+        }
+
+        close(restoreFocus) {
+          if (!this.panel || this.panel.hidden) return;
+          this.panel.hidden = true;
+          this.toggle.setAttribute('aria-expanded', 'false');
+          document.removeEventListener('pointerdown', this.#onOutside);
+          if (restoreFocus) this.toggle.focus();
+        }
+
+        #choose(option) {
+          if (!this.idInput || !this.submit) return;
+          this.idInput.value = option.dataset.variantId;
+          this.idInput.disabled = false;
+          this.submit.disabled = false;
+          if (this.container && option.dataset.media) {
+            this.container.dataset.productVariantMedia = option.dataset.media;
+          }
+          this.close(true);
+          // Clicking the real submit button runs Horizon's add to cart and fly-to-cart animation
+          this.submit.click();
+        }
+      }
+      customElements.define('c101-variant-pick', C101VariantPick);
+    }
+
+    /* ---------- Wishlist (localStorage) ----------
+       Same storage key as the Fresh arrivals section, so both stay in sync.
+       Swap this out later if you connect a wishlist app. */
+    if (!customElements.get('wishlist-button')) {
+      const KEY = 'hobby:wishlist';
+
+      const read = () => {
+        try {
+          const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(items) ? items.map(String) : [];
+        } catch (e) {
+          return [];
+        }
+      };
+
+      const write = (items) => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items));
+        } catch (e) {
+          /* Storage blocked: state stays in memory for this page only */
+        }
+      };
+
+      class WishlistButton extends HTMLElement {
+        connectedCallback() {
+          this.button = this.querySelector('button');
+          if (!this.button) return;
+          this.button.addEventListener('click', this.#toggle);
+          document.addEventListener('wishlist:change', this.#sync);
+          window.addEventListener('storage', this.#sync);
+          this.#sync();
+        }
+
+        disconnectedCallback() {
+          this.button?.removeEventListener('click', this.#toggle);
+          document.removeEventListener('wishlist:change', this.#sync);
+          window.removeEventListener('storage', this.#sync);
+        }
+
+        #toggle = () => {
+          const id = String(this.dataset.productId);
+          let items = read();
+          const active = !items.includes(id);
+          items = active ? [...items, id] : items.filter((item) => item !== id);
+          write(items);
+          document.dispatchEvent(
+            new CustomEvent('wishlist:change', {
+              detail: { productId: id, handle: this.dataset.productHandle, active, items },
+            })
+          );
+        };
+
+        #sync = () => {
+          if (!this.button) return;
+          const active = read().includes(String(this.dataset.productId));
+          this.button.setAttribute('aria-pressed', String(active));
+          this.button.setAttribute('aria-label', active ? this.button.dataset.labelRemove : this.button.dataset.labelAdd);
+        };
+      }
+      customElements.define('wishlist-button', WishlistButton);
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Keep exploring",
+  "tag": "section",
+  "class": "section-keep-exploring",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Keep exploring" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your next find is waiting." },
+    { "type": "text", "id": "subtext", "label": "Text", "default": "A few more possibilities for your collection." },
+    { "type": "text", "id": "link_label", "label": "Button label", "default": "Shop all cards" },
+    { "type": "url", "id": "link_url", "label": "Button link" },
+
+    { "type": "header", "content": "Products" },
+    {
+      "type": "select", "id": "source", "label": "Products to show",
+      "options": [
+        { "value": "related", "label": "Related to this product (Shopify)" },
+        { "value": "complementary", "label": "Complementary (Search & Discovery)" },
+        { "value": "collection", "label": "From a collection" }
+      ],
+      "default": "related",
+      "info": "Related and complementary only work on product pages. When they return nothing, the collection below is used."
+    },
+    { "type": "collection", "id": "fallback_collection", "label": "Collection", "info": "Used for From a collection, and as a fallback. The current product is skipped." },
+    { "type": "range", "id": "products_to_show", "label": "Number of products", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 4 },
+
+    { "type": "header", "content": "Product card" },
+    { "type": "text", "id": "badge_metafield", "label": "Badge metafield (namespace.key)", "default": "custom.badge" },
+    { "type": "text", "id": "badge_default_text", "label": "Badge text (for true/false metafields)", "default": "New" },
+    { "type": "text", "id": "label_metafield", "label": "Small label metafield (namespace.key)", "default": "custom.card_label" },
+    { "type": "text", "id": "release_metafield", "label": "View release metafield (namespace.key)", "default": "custom.view_release" },
+    { "type": "text", "id": "release_label", "label": "View release button text", "default": "View release" },
+    { "type": "text", "id": "choose_label", "label": "Variant chooser heading", "default": "Choose an option" },
+    {
+      "type": "select", "id": "media_ratio", "label": "Image area shape",
+      "options": [
+        { "value": "1", "label": "Square" },
+        { "value": "1.16", "label": "Slightly wide" },
+        { "value": "1.3", "label": "Wide" }
+      ],
+      "default": "1.16"
+    },
+    { "type": "range", "id": "hover_speed", "label": "Red border speed (seconds per round)", "min": 1, "max": 6, "step": 0.5, "unit": "s", "default": 2.5 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "heading_color", "label": "Headings and titles", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Muted text", "default": "#6B6B6B" },
+    { "type": "color", "id": "border_color", "label": "Card border", "default": "#E6E6E6" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#FB0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [
+    { "name": "Keep exploring" }
+  ]
+}
+{% endschema %}

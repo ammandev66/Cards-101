@@ -1,0 +1,694 @@
+{%- doc -%}
+  Cards 101 product card, shared by collection and product list sections.
+
+  Colors come from CSS variables set on a parent element:
+  --c101-bg, --c101-heading, --c101-text, --c101-border, --c101-accent, --c101-speed
+
+  @param {object} product - The product to render
+  @param {string} section_id - Section ID, used for unique form IDs
+  @param {string} [badge_metafield] - namespace.key of the badge metafield (text or true/false)
+  @param {string} [badge_default_text] - Badge text when the badge metafield is true/false
+  @param {string} [label_metafield] - namespace.key of the small label above the title
+  @param {string} [release_metafield] - namespace.key of the true/false "View release" metafield
+  @param {string} [release_label] - Text of the View release button
+  @param {string} [choose_label] - Heading of the variant chooser
+  @param {boolean} [eager] - Load the image eagerly
+  @param {string} [sizes] - Image sizes attribute
+
+  @example
+  {% render 'c101-product-card', product: product, section_id: section.id %}
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+
+  assign badge_key = badge_metafield | default: 'custom.badge'
+  assign label_key = label_metafield | default: 'custom.card_label'
+  assign release_key = release_metafield | default: 'custom.view_release'
+  assign badge_parts = badge_key | split: '.'
+  assign label_parts = label_key | split: '.'
+  assign release_parts = release_key | split: '.'
+
+  # Badge: text metafield shows its value, true/false shows the default text
+  assign badge_text = ''
+  if badge_parts.size == 2
+    assign badge_mf = product.metafields[badge_parts[0]][badge_parts[1]]
+    if badge_mf != blank
+      if badge_mf.type == 'boolean'
+        if badge_mf.value == true
+          assign badge_text = badge_default_text | default: 'New'
+        endif
+      else
+        assign badge_text = badge_mf.value
+      endif
+    endif
+  endif
+
+  # Small label above the title, falls back to product type
+  assign card_label = ''
+  if label_parts.size == 2
+    assign label_mf = product.metafields[label_parts[0]][label_parts[1]]
+    if label_mf != blank
+      assign card_label = label_mf.value
+    endif
+  endif
+  if card_label == blank
+    assign card_label = product.type
+  endif
+
+  # View release mode hides price and quick add
+  assign is_release = false
+  if release_parts.size == 2
+    assign release_mf = product.metafields[release_parts[0]][release_parts[1]]
+    if release_mf.value == true
+      assign is_release = true
+    endif
+  endif
+
+  # Quick add mode:
+  # single = one variant, adds straight to cart
+  # pick   = several variants, the plus button opens a small variant chooser
+  # link   = a selling plan is required, so the plus button opens the product page
+  assign add_mode = 'pick'
+  if product.variants_count == 1
+    assign add_mode = 'single'
+  endif
+  if product.requires_selling_plan
+    assign add_mode = 'link'
+  endif
+
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+
+  assign image_sizes = sizes | default: '(min-width: 1100px) 25vw, (min-width: 750px) 40vw, 50vw'
+-%}
+
+<article class="c101-card{% if is_release %} c101-card--release{% endif %}">
+  <div class="c101-card__media">
+    <a
+      class="c101-card__imglink"
+      href="{{ product.url }}"
+      aria-label="{{ product.title | escape }}"
+      tabindex="-1"
+    >
+      {%- if product.featured_image != blank -%}
+        {{
+          product.featured_image
+          | image_url: width: 800
+          | image_tag:
+            class: 'c101-card__img',
+            widths: '300, 450, 600, 800',
+            sizes: image_sizes,
+            alt: product.featured_image.alt | default: product.title,
+            loading: loading
+        }}
+      {%- else -%}
+       
+                <img
+                  src="https://cdn.shopify.com/s/files/1/0844/4864/1279/files/images_7cf69e2a-8b46-47ef-b5c5-e5f74de52e1c.jpg?v=1794939355"
+                  style="object-fit:contain"
+                  alt="{{ product.title | escape }}"
+                  loading="{% if eager %}eager{% else %}lazy{% endif %}"
+                >
+              {%- endif -%}
+    </a>
+
+    {%- if badge_text != blank -%}
+      <span class="c101-card__badge">{{ badge_text }}</span>
+    {%- endif -%}
+
+    <wishlist-button
+      class="c101-card__wish"
+      data-product-id="{{ product.id }}"
+      data-product-handle="{{ product.handle }}"
+    >
+      <button
+        type="button"
+        class="c101-wish-btn"
+        aria-pressed="false"
+        aria-label="Add {{ product.title | escape }} to wishlist"
+        data-label-add="Add {{ product.title | escape }} to wishlist"
+        data-label-remove="Remove {{ product.title | escape }} from wishlist"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.4-9.2C1.3 8.1 3 4.8 6.2 4.5c1.9-.2 3.7.8 4.8 2.4l1 1.4 1-1.4c1.1-1.6 2.9-2.6 4.8-2.4 3.2.3 4.9 3.6 3.6 6.8-1.9 4.6-9.4 9.2-9.4 9.2z"/></svg>
+      </button>
+    </wishlist-button>
+  </div>
+
+  <div class="c101-card__body">
+    {%- if card_label != blank -%}
+      <p class="c101-card__label">{{ card_label }}</p>
+    {%- endif -%}
+
+    <h3 class="c101-card__title">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+    </h3>
+
+    <div class="c101-card__foot">
+      {%- if is_release -%}
+        <a class="c101-card__release" href="{{ product.url }}">
+          {{ release_label | default: 'View release' }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      {%- else -%}
+        <p class="c101-card__price">
+          {%- if product.price_varies -%}<span class="c101-card__from">From</span>{%- endif -%}
+          <span>{{ variant.price | money }}</span>
+          {%- if variant.compare_at_price > variant.price -%}
+            <s class="c101-card__compare">{{ variant.compare_at_price | money }}</s>
+          {%- endif -%}
+        </p>
+
+        {%- if add_mode == 'single' -%}
+          {%- liquid
+            assign form_id = 'C101-Form-' | append: section_id | append: '-' | append: product.id
+            assign media = variant.featured_media.preview_image | image_url: width: 100
+            if variant.featured_media.preview_image == blank
+              assign media = product.featured_media.preview_image | image_url: width: 100
+            endif
+          -%}
+          <product-form-component
+            class="c101-card__form"
+            data-section-id="{{ section_id }}"
+            data-product-id="{{ product.id }}"
+            on:submit="/handleSubmit"
+          >
+            <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+
+            {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+              <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %}>
+              <input type="hidden" name="quantity" value="{% if variant.quantity_rule.min %}{{ variant.quantity_rule.min }}{% else %}1{% endif %}">
+
+              <add-to-cart-component
+                ref="addToCartButtonContainer"
+                data-product-variant-media="{{ media }}"
+                data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
+              >
+                <button
+                  type="submit"
+                  name="add"
+                  ref="addToCartButton"
+                  on:click="/handleClick"
+                  class="c101-card__add"
+                  aria-label="{% if variant.available %}{{ 'actions.add_to_cart' | t }}{% else %}{{ 'content.product_badge_sold_out' | t | default: 'Sold out' }}{% endif %}: {{ product.title | escape }}"
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                  <svg class="c101-card__add-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <svg class="c101-card__add-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </button>
+              </add-to-cart-component>
+            {%- endform -%}
+          </product-form-component>
+        {%- elsif add_mode == 'pick' -%}
+          {%- liquid
+            assign form_id = 'C101-Form-' | append: section_id | append: '-' | append: product.id
+            assign panel_id = 'C101Pick-' | append: section_id | append: '-' | append: product.id
+            assign pick_variant = product.first_available_variant | default: variant
+            assign media = pick_variant.featured_media.preview_image | image_url: width: 100
+            if pick_variant.featured_media.preview_image == blank
+              assign media = product.featured_media.preview_image | image_url: width: 100
+            endif
+          -%}
+          <c101-variant-pick class="c101-card__pick">
+            <button
+              type="button"
+              class="c101-card__add"
+              data-c101-pick-open
+              aria-expanded="false"
+              aria-controls="{{ panel_id }}"
+              aria-label="{% if product.available %}{{ 'actions.choose' | t }}{% else %}{{ 'content.product_badge_sold_out' | t }}{% endif %}: {{ product.title | escape }}"
+              {% unless product.available %}disabled{% endunless %}
+            >
+              <svg class="c101-card__add-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <svg class="c101-card__add-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+
+            <product-form-component
+              class="c101-card__form"
+              data-section-id="{{ section_id }}"
+              data-product-id="{{ product.id }}"
+              on:submit="/handleSubmit"
+            >
+              <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+
+              {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                <input type="hidden" name="id" ref="variantId" value="{{ pick_variant.id }}" {% unless pick_variant.available %}disabled{% endunless %}>
+                <input type="hidden" name="quantity" value="1">
+
+                <add-to-cart-component
+                  ref="addToCartButtonContainer"
+                  data-product-variant-media="{{ media }}"
+                  data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
+                >
+                  {%- comment -%} Real submit button, triggered by the chooser. Sits under the plus so the fly-to-cart animation starts there. {%- endcomment -%}
+                  <button
+                    type="submit"
+                    name="add"
+                    ref="addToCartButton"
+                    on:click="/handleClick"
+                    class="c101-card__pick-submit"
+                    tabindex="-1"
+                    aria-hidden="true"
+                    {% unless product.available %}disabled{% endunless %}
+                  >
+                    {{ 'actions.add_to_cart' | t }}
+                  </button>
+                </add-to-cart-component>
+              {%- endform -%}
+            </product-form-component>
+
+            <div
+              class="c101-card__pick-panel"
+              id="{{ panel_id }}"
+              role="dialog"
+              aria-label="{{ choose_label | default: 'Choose an option' | escape }}"
+              hidden
+            >
+              <div class="c101-card__pick-head">
+                <p class="c101-card__pick-title">{{ choose_label | default: 'Choose an option' }}</p>
+                <button type="button" class="c101-card__pick-close" data-c101-pick-close aria-label="{{ 'actions.close' | t }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
+              <ul class="c101-card__pick-list" role="list">
+                {%- for v in product.variants -%}
+                  {%- liquid
+                    assign v_media = v.featured_media.preview_image | image_url: width: 100
+                    if v.featured_media.preview_image == blank
+                      assign v_media = media
+                    endif
+                  -%}
+                  <li>
+                    <button
+                      type="button"
+                      class="c101-card__pick-option"
+                      data-variant-id="{{ v.id }}"
+                      data-media="{{ v_media }}"
+                      {% unless v.available %}disabled{% endunless %}
+                    >
+                      <span class="c101-card__pick-name">{{ v.title }}</span>
+                      <span class="c101-card__pick-price">
+                        {%- if v.available -%}
+                          {{ v.price | money }}
+                        {%- else -%}
+                          {{ 'content.product_badge_sold_out' | t }}
+                        {%- endif -%}
+                      </span>
+                    </button>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          </c101-variant-pick>
+        {%- else -%}
+          <a class="c101-card__add" href="{{ product.url }}" aria-label="{{ 'actions.choose' | t }}: {{ product.title | escape }}">
+            <svg class="c101-card__add-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</article>
+
+{% stylesheet %}
+  @property --c101-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .c101-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--c101-bg, #fff);
+    border: 1px solid var(--c101-border, #e6e6e6);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  }
+  .c101-card * { box-sizing: border-box; }
+
+  /* Red moving border on hover */
+  .c101-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background:
+      conic-gradient(from var(--c101-angle), transparent 0 55%, var(--c101-accent, #fb0101) 100%),
+      linear-gradient(
+        color-mix(in srgb, var(--c101-accent, #fb0101) 25%, transparent),
+        color-mix(in srgb, var(--c101-accent, #fb0101) 25%, transparent)
+      );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  @keyframes c101-spin {
+    to { --c101-angle: 360deg; }
+  }
+
+  @media (hover: hover) {
+    .c101-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.28);
+    }
+    .c101-card:hover::before {
+      opacity: 1;
+      animation: c101-spin var(--c101-speed, 2.5s) linear infinite;
+    }
+    .c101-card:hover .c101-card__img { scale: 1.04; }
+  }
+  .c101-card:has(:focus-visible)::before {
+    opacity: 1;
+    animation: c101-spin var(--c101-speed, 2.5s) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c101-card,
+    .c101-card:hover { transform: none; }
+    .c101-card:hover::before,
+    .c101-card:has(:focus-visible)::before { animation: none; }
+  }
+
+  .c101-card__media {
+    position: relative;
+    aspect-ratio: var(--c101-media-ratio, 1.3);
+  }
+  .c101-card__imglink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: clamp(40px, 3vw, 76px) clamp(18px, 2vw, 50px) clamp(12px, 1vw, 26px);
+  }
+  .c101-card__img {
+        display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale .5s cubic-bezier(.22, 1, .36, 1);
+    aspect-ratio: 1;
+    object-position: top;
+  }
+
+  .c101-card__badge {
+    position: absolute;
+    z-index: 2;
+    top: clamp(12px, 1.1vw, 28px);
+    left: clamp(12px, 1.1vw, 28px);
+    background: var(--c101-accent, #fb0101);
+    color: #fff;
+    font-size: clamp(10px, 0.64vw, 16px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: clamp(8px, 0.68vw, 17px) clamp(10px, 0.7vw, 18px);
+  }
+
+  .c101-card__wish {
+    position: absolute;
+    z-index: 4;
+    top: clamp(8px, 0.8vw, 20px);
+    right: clamp(8px, 0.8vw, 20px);
+    display: block;
+  }
+  .c101-wish-btn {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: clamp(34px, 1.9vw, 48px);
+    height: clamp(34px, 1.9vw, 48px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--c101-heading, #000);
+    cursor: pointer;
+    transition: color 0.2s ease, scale 0.2s ease;
+  }
+  .c101-wish-btn svg {
+    width: clamp(18px, 1.17vw, 30px);
+    height: clamp(18px, 1.17vw, 30px);
+    transition: fill 0.2s ease;
+  }
+  .c101-wish-btn:hover { scale: 1.12; color: var(--c101-accent, #fb0101); }
+  .c101-wish-btn[aria-pressed='true'] { color: var(--c101-accent, #fb0101); }
+  .c101-wish-btn[aria-pressed='true'] svg { fill: currentColor; }
+  .c101-wish-btn:focus-visible { outline: 2px solid var(--c101-accent, #fb0101); outline-offset: 2px; }
+
+  .c101-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(14px, 1.2vw, 31px) clamp(14px, 1.2vw, 31px) clamp(16px, 1.45vw, 37px);
+  }
+  .c101-card__label {
+    margin: 0 0 clamp(8px, 0.95vw, 24px);
+    font-size: clamp(10px, 0.78vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--c101-text, #6b6b6b);
+  }
+  .c101-card__title {
+    margin: 0 0 clamp(16px, 2.4vw, 62px);
+    font-size: clamp(15px, 1.13vw, 29px);
+    line-height: 1.4;
+    font-weight: 700;
+    min-height: 2.8em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .c101-card__title a { color: var(--c101-heading, #000); text-decoration: none; }
+
+  .c101-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+  }
+  .c101-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 0;
+    font-size: clamp(18px, 1.52vw, 39px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--c101-heading, #000);
+  }
+  .c101-card__from {
+    font-size: 0.5em;
+    font-weight: 600;
+    color: var(--c101-text, #6b6b6b);
+  }
+  .c101-card__compare {
+    font-size: 0.55em;
+    font-weight: 500;
+    color: var(--c101-text, #6b6b6b);
+  }
+
+  .c101-card__form form { margin: 0; }
+  .c101-card__add {
+    appearance: none;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: clamp(36px, 2.84vw, 73px);
+    height: clamp(36px, 2.84vw, 73px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--c101-accent, #fb0101);
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s ease, scale 0.2s ease;
+  }
+  .c101-card__add svg {
+    grid-area: 1 / 1;
+    width: 46%;
+    height: 46%;
+    transition: opacity 0.2s ease, scale 0.2s ease;
+  }
+  .c101-card__add-check { opacity: 0; scale: 0.5; }
+  .c101-card__add:hover { opacity: 0.88; }
+  .c101-card__add:active { scale: 0.94; }
+  .c101-card__add:disabled { opacity: 0.35; cursor: not-allowed; }
+  .c101-card__add:focus-visible { outline: 2px solid var(--c101-heading, #000); outline-offset: 2px; }
+
+  /* Added feedback (Horizon sets data-added on the button) */
+  .c101-card__add[data-added='true'] { animation: c101-pop 0.6s ease; }
+  .c101-card__add[data-added='true'] .c101-card__add-plus { opacity: 0; scale: 0.5; }
+  .c101-card__add[data-added='true'] .c101-card__add-check { opacity: 1; scale: 1; }
+  @keyframes c101-pop {
+    0% { scale: 1; }
+    35% { scale: 1.14; }
+    100% { scale: 1; }
+  }
+
+  /* View release button */
+  .c101-card__release {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: clamp(44px, 3.04vw, 78px);
+    padding: 0 clamp(14px, 1.37vw, 35px);
+    border: 1px solid var(--c101-border-strong, #cfcfcf);
+    font-size: clamp(13px, 0.98vw, 25px);
+    font-weight: 700;
+    color: var(--c101-heading, #000);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .c101-card__release svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    transition: translate 0.25s ease;
+  }
+  .c101-card__release:hover {
+    background: var(--c101-heading, #000);
+    border-color: var(--c101-heading, #000);
+    color: var(--c101-bg, #fff);
+  }
+  .c101-card__release:hover svg { translate: 4px 0; }
+  .c101-card__release:focus-visible { outline: 2px solid var(--c101-accent, #fb0101); outline-offset: 2px; }
+
+  /* Variant chooser (products with several variants) */
+  .c101-card__pick {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+  }
+  .c101-card__pick .c101-card__form {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .c101-card__pick-submit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .c101-card__pick:has(.c101-card__pick-submit[data-added='true']) .c101-card__add { animation: c101-pop 0.6s ease; }
+  .c101-card__pick:has(.c101-card__pick-submit[data-added='true']) .c101-card__add-plus { opacity: 0; scale: 0.5; }
+  .c101-card__pick:has(.c101-card__pick-submit[data-added='true']) .c101-card__add-check { opacity: 1; scale: 1; }
+
+  .c101-card__pick-panel {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    bottom: calc(100% + 8px);
+    width: clamp(240px, 17vw, 420px);
+    max-height: 320px;
+    display: flex;
+    flex-direction: column;
+    background: var(--c101-bg, #fff);
+    border: 1px solid var(--c101-border, #e6e6e6);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.3);
+  }
+  .c101-card__pick-panel[hidden] { display: none; }
+  .c101-card:has(.c101-card__pick-panel:not([hidden])) { z-index: 5; }
+  .c101-card__pick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 8px 10px 16px;
+    border-bottom: 1px solid var(--c101-border, #e6e6e6);
+  }
+  .c101-card__pick-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c101-heading, #000);
+  }
+  .c101-card__pick-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--c101-heading, #000);
+    cursor: pointer;
+  }
+  .c101-card__pick-close svg { width: 18px; height: 18px; }
+  .c101-card__pick-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    overflow-y: auto;
+  }
+  .c101-card__pick-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: var(--c101-heading, #000);
+    cursor: pointer;
+  }
+  .c101-card__pick-option:hover:not(:disabled),
+  .c101-card__pick-option:focus-visible {
+    background: var(--c101-panel, #f4f4f2);
+    outline: none;
+  }
+  .c101-card__pick-option:disabled { opacity: 0.4; cursor: not-allowed; }
+  .c101-card__pick-name { font-weight: 600; }
+  .c101-card__pick-price { flex-shrink: 0; font-weight: 800; }
+
+  @media (max-width: 749px) {
+    .c101-card__pick-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: 60vh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      border-width: 1px 0 0;
+      box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  @media (max-width: 749px) {
+    .c101-card__imglink { padding: 40px 12px 8px; }
+    .c101-card__title { margin-bottom: 14px; }
+    .c101-card__release { padding: 0 12px; }
+  }
+{% endstylesheet %}

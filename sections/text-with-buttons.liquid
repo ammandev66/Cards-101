@@ -1,0 +1,301 @@
+{%- comment -%}
+  Section: Text with buttons
+  File: sections/text-with-buttons.liquid
+  Used for "Release calendar" and "The hobby keeps going" (social links). Each has its own preset.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign has_icon = false
+  if s.custom_icon != blank or s.icon != 'none'
+    assign has_icon = true
+  endif
+-%}
+
+<style>
+  .twb-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .twb-{{ section.id }} * { box-sizing: border-box; }
+
+  .twb-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) {{ s.right_width }}%;
+    align-items: {{ s.vertical_align }};
+    gap: clamp(32px, 6vw, 154px);
+  }
+
+  .twb-{{ section.id }} .eyebrow {
+    color: {{ s.accent_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(12px, 1.25vw, 32px);
+  }
+
+  .twb-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(28px, {{ s.heading_size | divided_by: 14.4 }}vw, {{ s.heading_size | times: 1.78 }}px);
+    line-height: 1.38;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .twb-{{ section.id }} .text {
+    max-width: 60em;
+    font-size: clamp(15px, 1.11vw, 28px);
+    line-height: 1.55;
+    color: {{ s.text_color }};
+    margin: clamp(12px, 1.25vw, 32px) 0 0;
+  }
+
+  .twb-{{ section.id }} .side {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(10px, 0.9vw, 23px);
+  }
+
+  .twb-{{ section.id }} .twb-icon {
+    display: block;
+    width: clamp(28px, 2.15vw, 55px);
+    height: clamp(28px, 2.15vw, 55px);
+    margin-bottom: clamp(10px, 1.4vw, 36px);
+    color: {{ s.icon_color }};
+  }
+  .twb-{{ section.id }} .twb-icon svg,
+  .twb-{{ section.id }} .twb-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .twb-{{ section.id }} .btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    min-height: clamp(48px, 3.4vw, 87px);
+    padding: 0 clamp(16px, 1.39vw, 36px);
+    border: 1px solid transparent;
+    font-size: clamp(14px, 1.04vw, 27px);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .twb-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    transition: translate .25s ease;
+  }
+  .twb-{{ section.id }} .btn:hover svg { translate: 4px 0; }
+  .twb-{{ section.id }} .btn:focus-visible { outline: 2px solid {{ s.accent_color }}; outline-offset: 3px; }
+
+  .twb-{{ section.id }} .btn--dark { background: #000000; color: #ffffff; }
+  .twb-{{ section.id }} .btn--dark:hover { background: {{ s.accent_color }}; }
+  .twb-{{ section.id }} .btn--red { background: {{ s.accent_color }}; color: #ffffff; }
+  .twb-{{ section.id }} .btn--red:hover { background: #000000; }
+  .twb-{{ section.id }} .btn--light { background: #ffffff; color: #000000; }
+  .twb-{{ section.id }} .btn--light:hover { background: #000000; color: #ffffff; }
+  .twb-{{ section.id }} .btn--outline { background: transparent; color: {{ s.heading_color }}; border-color: currentColor; }
+  .twb-{{ section.id }} .btn--outline:hover { background: {{ s.heading_color }}; color: {{ s.bg_color }}; border-color: {{ s.heading_color }}; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .twb-{{ section.id }} .inner { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); gap: 40px; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .twb-{{ section.id }} .inner {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .twb-{{ section.id }} .heading { line-height: 1.2; }
+  }
+</style>
+
+<div class="twb-{{ section.id }}">
+  <div class="inner">
+    <div class="content">
+      {%- if s.eyebrow != blank -%}
+        <p class="eyebrow">{{ s.eyebrow }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+      {%- endif -%}
+      {%- if s.text != blank -%}
+        <p class="text">{{ s.text | newline_to_br }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if has_icon or section.blocks.size > 0 -%}
+      <div class="side">
+        {%- if has_icon -%}
+          <span class="twb-icon">
+            {%- if s.custom_icon != blank -%}
+              {{ s.custom_icon | image_url: width: 120 | image_tag: alt: '', loading: 'lazy' }}
+            {%- else -%}
+              {% render 'hobby-icon', icon: s.icon %}
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- if block.settings.label != blank -%}
+            <a
+              class="btn btn--{{ block.settings.style }}"
+              {% if block.settings.link != blank %}href="{{ block.settings.link }}"{% endif %}
+              {% if block.settings.new_tab %}target="_blank" rel="noopener"{% endif %}
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.label }}
+              {%- if block.settings.new_tab -%}<span class="visually-hidden"> (opens in a new tab)</span>{%- endif -%}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Text with buttons",
+  "tag": "section",
+  "class": "section-text-with-buttons",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Release calendar" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Press Enter to start a new line.", "default": "Make room for what's next." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Upcoming sports releases, TCG prereleases, and events at the shop. Mark your calendar." },
+
+    { "type": "header", "content": "Icon above buttons" },
+    {
+      "type": "select", "id": "icon", "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "calendar", "label": "Calendar" },
+        { "value": "cards", "label": "Cards" },
+        { "value": "heart", "label": "Heart" },
+        { "value": "chat", "label": "Chat" },
+        { "value": "star", "label": "Star" },
+        { "value": "pin", "label": "Location pin" }
+      ],
+      "default": "calendar"
+    },
+    { "type": "image_picker", "id": "custom_icon", "label": "Custom icon", "info": "Optional. Replaces the icon above." },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "right_width", "label": "Button column width", "min": 20, "max": 50, "step": 1, "unit": "%", "default": 26 },
+    {
+      "type": "select", "id": "vertical_align", "label": "Button column position",
+      "options": [
+        { "value": "start", "label": "Top" },
+        { "value": "center", "label": "Middle" }
+      ],
+      "default": "start"
+    },
+    { "type": "range", "id": "heading_size", "label": "Heading size (1440px design)", "min": 28, "max": 56, "step": 1, "unit": "px", "default": 35 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#f4f4f2" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#111111" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#6b6b6b" },
+    { "type": "color", "id": "accent_color", "label": "Eyebrow and hover (red)", "default": "#fb0101" },
+    { "type": "color", "id": "icon_color", "label": "Icon", "default": "#fb0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 72 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "View release calendar" },
+        { "type": "url", "id": "link", "label": "Link" },
+        {
+          "type": "select", "id": "style", "label": "Style",
+          "options": [
+            { "value": "dark", "label": "Black" },
+            { "value": "red", "label": "Red" },
+            { "value": "light", "label": "White" },
+            { "value": "outline", "label": "Outline" }
+          ],
+          "default": "dark"
+        },
+        { "type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Release calendar",
+      "settings": {
+        "eyebrow": "Release calendar",
+        "heading": "Make room for what's next.",
+        "text": "Upcoming sports releases, TCG prereleases, and events at the shop. Mark your calendar.",
+        "icon": "calendar",
+        "right_width": 26,
+        "vertical_align": "start",
+        "heading_size": 35
+      },
+      "blocks": [
+        { "type": "button", "settings": { "label": "View release calendar", "style": "dark" } }
+      ]
+    },
+    {
+      "name": "Social links",
+      "settings": {
+        "eyebrow": "The hobby keeps going",
+        "heading": "Stay in the loop.\nJoin the conversation.",
+        "text": "New arrivals, big pulls, and what's happening in the shop. Follow Cards 101 on Facebook and Instagram.",
+        "icon": "none",
+        "right_width": 37,
+        "vertical_align": "start",
+        "heading_size": 39
+      },
+      "blocks": [
+        { "type": "button", "settings": { "label": "Follow on Instagram", "style": "dark", "new_tab": true } },
+        { "type": "button", "settings": { "label": "Find us on Facebook", "style": "dark", "new_tab": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

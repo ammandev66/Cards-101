@@ -1,0 +1,343 @@
+{%- liquid
+  assign s = section.settings
+
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.5
+  assign pb_vw = pb | divided_by: 25.5
+
+  assign has_left = false
+  if s.eyebrow != blank or s.heading != blank or s.text != blank or s.button_label != blank
+    assign has_left = true
+  endif
+-%}
+
+{%- capture rows_html -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign row_value = ''
+      assign src = block.settings.source | strip
+
+      if src != blank and product != blank
+        if src == 'vendor'
+          assign row_value = product.vendor
+        elsif src == 'type'
+          assign row_value = product.type
+        else
+          assign src_parts = src | split: '.'
+          if src_parts.size == 2
+            assign row_mf = product.metafields[src_parts[0]][src_parts[1]]
+            if row_mf != blank
+              assign row_value = row_mf | metafield_text
+            endif
+          endif
+        endif
+      endif
+
+      if row_value == blank
+        assign row_value = block.settings.fallback
+      endif
+    -%}
+
+    {%- if block.settings.label != blank and row_value != blank -%}
+      <div class="bfc__row" {{ block.shopify_attributes }}>
+        <dt class="bfc__label">{{ block.settings.label | escape }}</dt>
+        <dd class="bfc__value">{{ row_value | escape }}</dd>
+      </div>
+    {%- elsif block.settings.label != blank and request.design_mode -%}
+      <div class="bfc__row" {{ block.shopify_attributes }}>
+        <dt class="bfc__label">{{ block.settings.label | escape }}</dt>
+        <dd class="bfc__value">&mdash;</dd>
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- assign has_details = false -%}
+{%- if rows_html != blank -%}
+  {%- assign has_details = true -%}
+{%- endif -%}
+
+{%- if has_left or has_details -%}
+  <section
+    class="bfc"
+    style="
+      --bfc-bg: {{ s.bg_color }};
+      --bfc-heading: {{ s.heading_color }};
+      --bfc-text: {{ s.text_color }};
+      --bfc-accent: {{ s.accent_color }};
+      --bfc-btn-text: {{ s.button_text }};
+      --bfc-line: {{ s.line_color }};
+      --bfc-pt: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+      --bfc-pb: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+      --bfc-pt-m: {{ s.padding_top_mobile }}px;
+      --bfc-pb-m: {{ s.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="bfc__inner">
+      <div class="bfc__grid{% unless has_left and has_details %} bfc__grid--single{% endunless %}">
+
+        {%- if has_left -%}
+          <div class="bfc__intro">
+            {%- if s.eyebrow != blank -%}
+              <p class="bfc__eyebrow">{{ s.eyebrow | escape }}</p>
+            {%- endif -%}
+
+            {%- if s.heading != blank -%}
+              <h2 class="bfc__heading">{{ s.heading | escape | newline_to_br }}</h2>
+            {%- endif -%}
+
+            {%- if s.text != blank -%}
+              <p class="bfc__text">{{ s.text | escape | newline_to_br }}</p>
+            {%- endif -%}
+
+            {%- if s.button_label != blank -%}
+              <div class="bfc__action">
+                {%- if s.button_link != blank -%}
+                  <a class="bfc__btn" href="{{ s.button_link }}">
+                {%- else -%}
+                  <span class="bfc__btn">
+                {%- endif -%}
+                  <span>{{ s.button_label | escape }}</span>
+                  <svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5"/></svg>
+                {%- if s.button_link != blank -%}
+                  </a>
+                {%- else -%}
+                  </span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if has_details -%}
+          <div class="bfc__details">
+            {%- if s.details_heading != blank -%}
+              <h3 class="bfc__details-title">{{ s.details_heading | escape }}</h3>
+            {%- endif -%}
+            <dl class="bfc__list">
+              {{ rows_html }}
+            </dl>
+          </div>
+        {%- endif -%}
+
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .bfc {
+    background: var(--bfc-bg);
+    color: var(--bfc-text);
+  }
+  .bfc * { box-sizing: border-box; }
+
+  .bfc__inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: var(--bfc-pt);
+    padding-bottom: var(--bfc-pb);
+    padding-left: clamp(20px, 4.5vw, 115px);
+    padding-right: clamp(20px, 4.5vw, 115px);
+  }
+
+  .bfc__grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    column-gap: clamp(32px, 7.06vw, 180px);
+    align-items: start;
+  }
+  .bfc__grid--single { grid-template-columns: minmax(0, 1fr); }
+
+  /* Left side */
+  .bfc__eyebrow {
+    margin: 0 0 clamp(14px, 1.33vw, 34px);
+    font-size: clamp(11px, 0.784vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--bfc-accent);
+  }
+  .bfc__heading {
+    margin: 0;
+    font-size: clamp(32px, 3.922vw, 100px);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--bfc-heading);
+  }
+  .bfc__text {
+    max-width: 27.5em;
+    margin: clamp(20px, 2.235vw, 57px) 0 0;
+    font-size: clamp(15px, 1.255vw, 32px);
+    line-height: 1.5;
+    color: var(--bfc-text);
+  }
+  .bfc__action { margin-top: clamp(24px, 2.7vw, 69px); }
+
+  .bfc__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 1.4vw, 36px);
+    min-width: clamp(190px, 17.53vw, 447px);
+    height: clamp(44px, 3.765vw, 96px);
+    padding: 0 clamp(16px, 1.37vw, 35px);
+    background: var(--bfc-accent);
+    color: var(--bfc-btn-text);
+    font-size: clamp(13px, 1.02vw, 26px);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+  .bfc__btn svg {
+    flex-shrink: 0;
+    width: clamp(18px, 1.1vw, 28px);
+    height: auto;
+    transition: translate 0.25s ease;
+  }
+  a.bfc__btn:hover { opacity: 0.9; }
+  a.bfc__btn:hover svg { translate: 4px 0; }
+  a.bfc__btn:focus-visible {
+    outline: 2px solid var(--bfc-heading);
+    outline-offset: 3px;
+  }
+
+  /* Right side */
+  .bfc__details-title {
+    margin: 0 0 clamp(18px, 1.53vw, 39px);
+    font-size: clamp(18px, 1.647vw, 42px);
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--bfc-heading);
+  }
+  .bfc__list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--bfc-line);
+  }
+  .bfc__row {
+    display: grid;
+    grid-template-columns: 46.5% minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+    padding: clamp(10px, 0.745vw, 19px) 0;
+    border-bottom: 1px solid var(--bfc-line);
+  }
+  .bfc__label,
+  .bfc__value {
+    margin: 0;
+    font-size: clamp(13px, 1.02vw, 26px);
+    line-height: 1.4;
+  }
+  .bfc__label {
+    font-weight: 300;
+    color: var(--bfc-text);
+  }
+  .bfc__value {
+    font-weight: 700;
+    color: var(--bfc-heading);
+  }
+
+  /* Tablet and below: stacked */
+  @media (max-width: 989px) {
+    .bfc__grid {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: clamp(32px, 6vw, 56px);
+    }
+    .bfc__heading { font-size: clamp(34px, 7vw, 60px); }
+    .bfc__text { font-size: clamp(16px, 2.2vw, 20px); }
+    .bfc__btn {
+      min-width: 220px;
+      height: 52px;
+      font-size: 15px;
+    }
+    .bfc__label,
+    .bfc__value { font-size: clamp(14px, 2vw, 18px); }
+    .bfc__row { padding: 14px 0; }
+    .bfc__details-title { font-size: clamp(20px, 3.2vw, 28px); }
+  }
+
+  @media (max-width: 749px) {
+    .bfc__inner {
+      padding-top: var(--bfc-pt-m);
+      padding-bottom: var(--bfc-pb-m);
+    }
+    .bfc__row { grid-template-columns: 42% minmax(0, 1fr); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Built for collection",
+  "tag": "div",
+  "class": "section-built-for-collection",
+  "settings": [
+    { "type": "header", "content": "Left side" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "For the love of the chase" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Built for\nyour collection.", "info": "Press Enter for a new line. The text is shown in capital letters." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "The next favorite player. The next card worth keeping. Start with a box and see where the hobby takes you." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Explore baseball" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+
+    { "type": "header", "content": "Right side (details)" },
+    { "type": "text", "id": "details_heading", "label": "Details heading", "default": "The details, at a glance." },
+    {
+      "type": "paragraph",
+      "content": "Add a Detail row block for each line. Each row can read a product value (vendor, type or a metafield) and falls back to the text you type."
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F5F5F3" },
+    { "type": "color", "id": "heading_color", "label": "Heading and values", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Text and labels", "default": "#6E6E6E" },
+    { "type": "color", "id": "accent_color", "label": "Accent (eyebrow and button)", "default": "#FB0101" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "line_color", "label": "Table lines", "default": "#E5E5E2" },
+
+    { "type": "header", "content": "Spacing - Desktop (2550px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 92 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "detail",
+      "name": "Detail row",
+      "limit": 12,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Brand" },
+        {
+          "type": "text",
+          "id": "source",
+          "label": "Value from product",
+          "info": "Type vendor, type, or a metafield as namespace.key (example: custom.series). Leave empty to use only the text below."
+        },
+        { "type": "text", "id": "fallback", "label": "Fallback text", "info": "Shown when the product has no value. Leave empty to hide the row." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Built for collection",
+      "blocks": [
+        { "type": "detail", "settings": { "label": "Brand", "source": "vendor" } },
+        { "type": "detail", "settings": { "label": "Series", "source": "custom.series" } },
+        { "type": "detail", "settings": { "label": "Sport", "source": "custom.sport" } },
+        { "type": "detail", "settings": { "label": "Year", "source": "custom.year" } },
+        { "type": "detail", "settings": { "label": "Format", "source": "custom.format" } },
+        { "type": "detail", "settings": { "label": "Condition", "source": "custom.condition" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

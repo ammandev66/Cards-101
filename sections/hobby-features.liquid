@@ -1,0 +1,148 @@
+{%- liquid
+  assign pt = section.settings.padding_top
+  assign pb = section.settings.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.6
+  assign pb_vw = pb | divided_by: 25.6
+-%}
+
+<style>
+  .hf-{{ section.id }} { background: {{ section.settings.bar_bg }}; }
+  .hf-{{ section.id }} * { box-sizing: border-box; }
+
+  .hf-{{ section.id }} .bar-inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+    padding-left: clamp(20px, 5.078vw, 130px);
+    padding-right: clamp(20px, 5.078vw, 130px);
+    display: grid;
+    grid-template-columns: repeat({{ section.blocks.size | at_least: 1 }}, minmax(0, 1fr));
+    gap: clamp(24px, 1.875vw, 48px);
+  }
+
+  .hf-{{ section.id }} .feature {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 0.625vw, 16px);
+  }
+
+  .hf-{{ section.id }} .icon,
+  .hf-{{ section.id }} .icon-empty {
+    display: block;
+    width: clamp(28px, 1.719vw, 44px);
+    height: clamp(28px, 1.719vw, 44px);
+    flex-shrink: 0;
+  }
+  .hf-{{ section.id }} .icon { object-fit: contain; }
+  .hf-{{ section.id }} .icon-empty {
+    border: 1.5px dashed {{ section.settings.accent_color }};
+    opacity: .5;
+  }
+
+  .hf-{{ section.id }} .feature-title {
+    font-size: clamp(11px, 0.703vw, 18px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 2px;
+  }
+  .hf-{{ section.id }} .feature-text {
+    font-size: clamp(14px, 0.859vw, 22px);
+    line-height: 1.45;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+  }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .hf-{{ section.id }} .bar-inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .hf-{{ section.id }} .bar-inner {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      gap: 24px 16px;
+    }
+    .hf-{{ section.id }} .feature { flex-direction: column; align-items: flex-start; gap: 7px; }
+  }
+</style>
+
+
+<div class="hf-{{ section.id }}">
+  {%- if section.blocks.size > 0 -%}
+    <div class="bar-inner">
+      {%- for block in section.blocks -%}
+        <div class="feature" {{ block.shopify_attributes }}>
+          {%- if block.settings.icon != blank -%}
+           {{ block.settings.icon | image_url: width: 96 | image_tag:
+  class: 'icon',
+  loading: 'lazy'
+}}
+          {%- else -%}
+            <span class="icon-empty" aria-hidden="true"></span>
+          {%- endif -%}
+
+          <div>
+            <p class="feature-title">{{ block.settings.title }}</p>
+            <p class="feature-text">{{ block.settings.text }}</p>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+
+{% schema %}
+{
+  "name": "Hobby features",
+  "tag": "section",
+  "class": "section-hobby-features",
+  "settings": [
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bar_bg", "label": "Background", "default": "#1A1A1A" },
+    { "type": "color", "id": "heading_color", "label": "Titles", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#B5B5B5" },
+    { "type": "color", "id": "accent_color", "label": "Accent (empty icon placeholder)", "default": "#FB0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (2560px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 56 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "limit": 4,
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "Icon (transparent SVG or PNG)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Sports + TCG" },
+        { "type": "text", "id": "text", "label": "Text", "default": "If it comes in a pack, we probably have it" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hobby features",
+      "blocks": [
+        { "type": "feature", "settings": { "title": "Sports + TCG", "text": "If it comes in a pack, we probably have it" } },
+        { "type": "feature", "settings": { "title": "Beginners welcome", "text": "No jargon, no pressure" } },
+        { "type": "feature", "settings": { "title": "Free evaluations", "text": "Fair offers based on real sales" } },
+        { "type": "feature", "settings": { "title": "Canton’s hometown shop", "text": "Same spot, same friendly faces" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

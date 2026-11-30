@@ -1,0 +1,485 @@
+{%- doc -%}
+  Cards 101 product page skin.
+  Place it once inside Product details. It renders nothing visible in the details column.
+  It styles the product section it lives in and adds three things to the media gallery:
+  a badge (top left), a zoom button (bottom right) and a thumbnail strip with the product title.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign p = closest.product
+  assign root = '#shopify-section-' | append: section.id
+
+  assign badge_text = ''
+  if p != blank and s.badge_source != blank
+    assign badge_parts = s.badge_source | strip | split: '.'
+    if badge_parts.size == 2
+      assign badge_mf = p.metafields[badge_parts[0]][badge_parts[1]]
+      if badge_mf != blank
+        assign badge_text = badge_mf | metafield_text
+      endif
+    elsif s.badge_source == 'type'
+      assign badge_text = p.type
+    endif
+  endif
+  if badge_text == blank
+    assign badge_text = s.badge_fallback
+  endif
+-%}
+
+<style>
+  {{ root }} {
+    --c101-accent: {{ s.accent_color }};
+    --c101-panel: {{ s.panel_bg }};
+    --c101-ink: {{ s.heading_color }};
+    --c101-muted: {{ s.text_color }};
+    --c101-line: {{ s.line_color }};
+    --c101-qty-label: "{{ s.quantity_label | escape }}";
+    --height-buy-buttons: clamp(48px, 3.76vw, 96px);
+  }
+
+  /* ---------- Media gallery ---------- */
+  {{ root }} media-gallery {
+    position: relative;
+    background: var(--c101-panel);
+  }
+  {{ root }} media-gallery .product-media-container {
+    {% comment %} background: var(--c101-panel); {% endcomment %}
+    background-image: url(https://cdn.shopify.com/s/files/1/0844/4864/1279/files/from_V3_ae5b2d2a-82e0-45a6-a03e-48e5484db635.png?v=1793129049); 
+    padding: 100px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+  }
+  {{ root }} media-gallery .slideshow-controls {
+    position: absolute;
+    z-index: 3;
+    left: clamp(16px, 4.5%, 60px);
+    bottom: clamp(16px, 5%, 64px);
+    margin: 0;
+    padding: 0;
+  }
+  {{ root }} media-gallery .slideshow-controls__counter {
+    font-size: clamp(13px, 1.06vw, 27px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--c101-ink);
+    background: transparent;
+  }
+  {{ root }} media-gallery .slideshow-controls__counter .slash { margin-inline: 0.4em; }
+
+  {{ root }} .c101-media-badge {
+    position: absolute;
+    z-index: 3;
+    top: clamp(16px, 3.9%, 52px);
+    left: clamp(16px, 3.9%, 52px);
+    padding: clamp(8px, 0.8vw, 20px) clamp(10px, 0.75vw, 19px);
+    background: var(--c101-ink);
+    color: #fff;
+    font-size: clamp(10px, 0.69vw, 18px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  {{ root }} .c101-media-zoom {
+    position: absolute;
+    z-index: 3;
+    right: clamp(12px, 2%, 28px);
+    bottom: clamp(12px, 2%, 28px);
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 3.9vw, 100px);
+    height: clamp(44px, 3.9vw, 100px);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c101-accent);
+    color: #fff;
+    cursor: pointer;
+    transition: scale .2s ease, opacity .2s ease;
+  }
+  {{ root }} .c101-media-zoom svg { width: 40%; height: 40%; }
+  {{ root }} .c101-media-zoom:hover { scale: 1.06; }
+  {{ root }} .c101-media-zoom:focus-visible { outline: 2px solid var(--c101-ink); outline-offset: 3px; }
+
+  {{ root }} .c101-thumbs {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.3vw, 33px);
+    margin-top: clamp(16px, 1.5vw, 38px);
+  }
+  {{ root }} .c101-thumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  {{ root }} .c101-thumbs__btn {
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 6.1vw, 156px);
+    aspect-ratio: 1 / 0.9;
+    padding: 6px;
+    border: 1px solid var(--c101-line);
+    background: #fff;
+    cursor: pointer;
+  }
+  {{ root }} .c101-thumbs__btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  {{ root }} .c101-thumbs__btn[aria-current="true"] { border: 2px solid var(--c101-accent); }
+  {{ root }} .c101-thumbs__btn:focus-visible { outline: 2px solid var(--c101-ink); outline-offset: 2px; }
+  {{ root }} .c101-thumbs__title {
+    margin: 0;
+    max-width: 22ch;
+    font-size: clamp(14px, 1.13vw, 29px);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--c101-ink);
+  }
+  {{ root }} media-gallery:has(+ .c101-thumbs) .slideshow-controls__thumbnails-container { display: none; }
+
+  /* ---------- Details column ---------- */
+  {{ root }} .product-details h1 {
+    font-size: clamp(28px, 2.76vw, 71px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--c101-ink);
+    margin: 0;
+  }
+  {{ root }} .product-details .price {
+    font-size: clamp(30px, 3.26vw, 83px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--c101-ink);
+  }
+  {{ root }} .product-details .compare-at-price {
+    font-size: clamp(16px, 1.4vw, 36px);
+    color: var(--c101-muted);
+  }
+  {{ root }} .custom_class_des_shot {
+    font-size: clamp(15px, 1.13vw, 29px);
+    line-height: 1.55;
+    color: var(--c101-muted);
+  }
+  {{ root }} .custom_class_des_shot p { margin: 0; }
+  {{ root }} .custom_class_des_shot p + p { margin-top: 0.8em; }
+
+  /* Variant buttons */
+  {{ root }} .variant-option--buttons legend {
+    margin-bottom: clamp(10px, 0.9vw, 23px);
+    font-size: clamp(11px, 0.82vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c101-muted);
+  }
+  {{ root }} .variant-option__button-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(10px, 1vw, 26px);
+    min-height: clamp(48px, 3.38vw, 87px);
+    padding: 0 clamp(16px, 1.75vw, 45px);
+    border: 1px solid var(--c101-line);
+    border-radius: 0;
+    background: #fff;
+    color: var(--c101-ink);
+    font-size: clamp(14px, 1.06vw, 27px);
+    font-weight: 700;
+    transition: border-color .2s ease;
+  }
+  {{ root }} .variant-option__button-label:hover { border-color: var(--c101-ink); }
+  {{ root }} .variant-option__button-label__pill { display: none; }
+  {{ root }} .variant-option__button-label:has(input:checked) {
+    border-color: var(--c101-accent);
+    color: var(--c101-ink);
+    background: #fff;
+  }
+  {{ root }} .variant-option__button-label:has(input:checked)::before {
+    content: "";
+    top: 16px;
+    left: 10px;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    background: var(--c101-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  {{ root }} .variant-option__button-label:has(input:checked) .variant-option__button-label__text { color: var(--c101-ink); }
+
+  /* Quantity + add to cart + buy it now */
+  {{ root }} .product-form-buttons::before {
+    content: var(--c101-qty-label);
+    flex: 1 0 100%;
+    order: -2;
+    margin-bottom: clamp(2px, 0.3vw, 8px);
+    font-size: clamp(11px, 0.82vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c101-muted);
+  }
+  {{ root }} .product-form-buttons .quantity-selector {
+    border: 1px solid var(--c101-line);
+    border-radius: 0;
+    background: #fff;
+    min-width: clamp(120px, 9.2vw, 236px);
+    font-weight: 700;
+  }
+  {{ root }} .product-form-buttons .quantity-selector input { font-weight: 700; }
+
+  {{ root }} .add-to-cart-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: clamp(16px, 1.4vw, 36px);
+    border-radius: 0;
+    background: var(--c101-accent);
+    border-color: var(--c101-accent);
+    color: #fff;
+    font-size: clamp(15px, 1.13vw, 29px);
+    font-weight: 700;
+    text-align: left;
+  }
+  {{ root }} .add-to-cart-button .add-to-cart-icon { display: none; }
+  {{ root }} .add-to-cart-button::after {
+    content: "";
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: translate .25s ease;
+  }
+  {{ root }} .add-to-cart-button:hover::after { translate: 4px 0; }
+
+  {{ root }} shopify-accelerated-checkout {
+    --shopify-accelerated-checkout-button-border-radius: 0px;
+  }
+  {{ root }} .shopify-payment-button__button--unbranded {
+    position: relative;
+    min-height: var(--height-buy-buttons);
+    padding-inline: clamp(16px, 1.4vw, 36px);
+    border: 1px solid var(--c101-line);
+    border-radius: 0;
+    background: #fff;
+    color: var(--c101-ink);
+    font-size: clamp(15px, 1.13vw, 29px);
+    font-weight: 700;
+    text-align: left;
+  }
+  {{ root }} .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    background: var(--c101-ink);
+    color: #fff;
+  }
+
+  @media (max-width: 749px) {
+    {{ root }} media-gallery .product-media-container { padding: 50px; }
+    {{ root }} .c101-thumbs { padding-inline: 20px; }
+  }
+</style>
+
+<c101-pdp-skin
+  hidden
+  data-pad-counter="{{ s.pad_counter }}"
+  {{ block.shopify_attributes }}
+>
+  {%- if s.show_badge and badge_text != blank -%}
+    <template data-c101-badge>
+      <span class="c101-media-badge">{{ badge_text | escape }}</span>
+    </template>
+  {%- endif -%}
+
+  {%- if s.show_zoom -%}
+    <template data-c101-zoom>
+      <button type="button" class="c101-media-zoom" aria-label="{{ s.zoom_label | escape }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </template>
+  {%- endif -%}
+
+  {%- if s.show_thumbs and p != blank and p.media.size > 0 -%}
+    <template data-c101-thumbs>
+      <div class="c101-thumbs">
+        <div class="c101-thumbs__list">
+          {%- for media in p.media -%}
+            <button
+              type="button"
+              class="c101-thumbs__btn"
+              data-index="{{ forloop.index0 }}"
+              aria-label="{{ s.thumb_label | escape }} {{ forloop.index }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+            >
+              {{ media.preview_image | image_url: width: 200 | image_tag: alt: '', loading: 'lazy' }}
+            </button>
+          {%- endfor -%}
+        </div>
+        {%- if s.show_thumb_title -%}
+          <p class="c101-thumbs__title">{{ p.title }}</p>
+        {%- endif -%}
+      </div>
+    </template>
+  {%- endif -%}
+</c101-pdp-skin>
+
+{% javascript %}
+  (() => {
+    if (customElements.get('c101-pdp-skin')) return;
+
+    class C101PdpSkin extends HTMLElement {
+      connectedCallback() {
+        this.section = this.closest('.shopify-section');
+        if (!this.section) return;
+        this.#apply();
+
+        // Horizon can re-render the gallery (e.g. on variant change), so re-apply when it does
+        this.observer = new MutationObserver(() => {
+          clearTimeout(this.timer);
+          this.timer = setTimeout(() => this.#apply(), 60);
+        });
+        this.observer.observe(this.section, { childList: true, subtree: true });
+      }
+
+      disconnectedCallback() {
+        this.observer?.disconnect();
+      }
+
+      #gallery() {
+        return this.section.querySelector('media-gallery');
+      }
+
+      #slideshow() {
+        return this.#gallery()?.querySelector('slideshow-component');
+      }
+
+      #apply() {
+        const gallery = this.#gallery();
+        if (!gallery) return;
+
+        const badge = this.querySelector('template[data-c101-badge]');
+        if (badge && !gallery.querySelector('.c101-media-badge')) {
+          gallery.append(badge.content.cloneNode(true));
+        }
+
+        const zoom = this.querySelector('template[data-c101-zoom]');
+        if (zoom && !gallery.querySelector('.c101-media-zoom')) {
+          gallery.append(zoom.content.cloneNode(true));
+          gallery.querySelector('.c101-media-zoom').addEventListener('click', () => this.#openZoom());
+        }
+
+        const thumbs = this.querySelector('template[data-c101-thumbs]');
+        if (thumbs && !(gallery.nextElementSibling?.classList.contains('c101-thumbs'))) {
+          gallery.after(thumbs.content.cloneNode(true));
+          const strip = gallery.nextElementSibling;
+          strip.addEventListener('click', (event) => {
+            const btn = event.target.closest('.c101-thumbs__btn');
+            if (!btn) return;
+            this.#slideshow()?.select?.(Number(btn.dataset.index));
+            this.#markThumb(Number(btn.dataset.index));
+          });
+        }
+
+        if (!gallery.dataset.c101Bound) {
+          gallery.dataset.c101Bound = 'true';
+          gallery.addEventListener('slideshow:select', (event) => {
+            const index = event.detail?.index ?? this.#slideshow()?.current ?? 0;
+            this.#markThumb(index);
+          });
+        }
+
+        if (this.dataset.padCounter === 'true') this.#padCounter(gallery);
+      }
+
+      #markThumb(index) {
+        const strip = this.#gallery()?.nextElementSibling;
+        if (!strip?.classList.contains('c101-thumbs')) return;
+        strip.querySelectorAll('.c101-thumbs__btn').forEach((btn) => {
+          btn.setAttribute('aria-current', String(Number(btn.dataset.index) === index));
+        });
+      }
+
+      #openZoom() {
+        const slideshow = this.#slideshow();
+        const gallery = this.#gallery();
+        const slides = slideshow?.slides || gallery?.querySelectorAll('.product-media-container');
+        const index = slideshow?.current ?? 0;
+        const slide = slides?.[index] || gallery?.querySelector('.product-media-container');
+        const target =
+          slide?.querySelector('.product-media-container--zoomable') ||
+          (slide?.classList?.contains('product-media-container--zoomable') ? slide : null) ||
+          slide?.querySelector('[on\\:click]') ||
+          slide;
+        target?.click();
+      }
+
+      #padCounter(gallery) {
+        const counter = gallery.querySelector('.slideshow-controls__counter');
+        if (!counter) return;
+        const pad = (n) => String(n).padStart(2, '0');
+
+        const run = () => {
+          const current = counter.querySelector('[ref="current"]');
+          if (current && /^\d$/.test(current.textContent.trim())) current.textContent = pad(current.textContent.trim());
+          const last = counter.lastChild;
+          if (last && last.nodeType === Node.TEXT_NODE && /^\s*\d\s*$/.test(last.textContent)) {
+            last.textContent = pad(last.textContent.trim());
+          }
+        };
+        run();
+
+        if (!counter.dataset.c101Pad) {
+          counter.dataset.c101Pad = 'true';
+          new MutationObserver(run).observe(counter, { childList: true, subtree: true, characterData: true });
+        }
+      }
+    }
+
+    customElements.define('c101-pdp-skin', C101PdpSkin);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Cards 101 page style",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Styles this product section to match the Cards 101 design. Add it once; it is not visible in the details column." },
+
+    { "type": "header", "content": "Media badge" },
+    { "type": "checkbox", "id": "show_badge", "label": "Show badge on image", "default": true },
+    { "type": "text", "id": "badge_source", "label": "Badge from product", "default": "custom.media_badge", "info": "A metafield as namespace.key, or type for the product type." },
+    { "type": "text", "id": "badge_fallback", "label": "Badge fallback text", "info": "Used when the product has no value. Leave empty to hide the badge." },
+
+    { "type": "header", "content": "Media controls" },
+    { "type": "checkbox", "id": "show_zoom", "label": "Show red zoom button", "default": true },
+    { "type": "text", "id": "zoom_label", "label": "Zoom button label (screen readers)", "default": "Zoom image" },
+    { "type": "checkbox", "id": "pad_counter", "label": "Show counter as 01 / 01", "default": true },
+    { "type": "checkbox", "id": "show_thumbs", "label": "Show thumbnails below image", "default": true },
+    { "type": "checkbox", "id": "show_thumb_title", "label": "Show product title next to thumbnails", "default": true },
+    { "type": "text", "id": "thumb_label", "label": "Thumbnail label (screen readers)", "default": "Show image" },
+
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "quantity_label", "label": "Quantity label", "default": "Quantity" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#FB0101" },
+    { "type": "color", "id": "panel_bg", "label": "Image panel background", "default": "#F4F4F2" },
+    { "type": "color", "id": "heading_color", "label": "Headings and price", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Muted text", "default": "#6E6E6E" },
+    { "type": "color", "id": "line_color", "label": "Borders", "default": "#D9D9D9" }
+  ],
+  "presets": [
+    { "name": "Cards 101 page style", "category": "t:categories.product" }
+  ]
+}
+{% endschema %}

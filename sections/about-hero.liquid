@@ -1,0 +1,441 @@
+{%- liquid
+  assign s = section.settings
+
+  assign bg_d = s.bg_desktop
+  assign bg_m = s.bg_mobile
+  assign bg_main = bg_d | default: bg_m
+  assign bg_small = bg_m | default: bg_d
+
+  assign feat_d = s.feature_image
+  assign feat_m = s.feature_image_mobile | default: feat_d
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  # Background overflow, as a percentage of the section height
+  assign bg_ov_t = s.bg_overflow_top
+  assign bg_ov_b = s.bg_overflow_bottom
+  assign bg_ov_t_m = s.bg_overflow_top_mobile
+  assign bg_ov_b_m = s.bg_overflow_bottom_mobile
+
+  # Minimum section height so the image's band lines up exactly with the section
+  assign bg_min_h_vw = blank
+  assign bg_min_h_vw_m = blank
+  if s.match_image_height
+    if bg_main != blank
+      assign total_ov = bg_ov_t | plus: bg_ov_b | divided_by: 100.0 | plus: 1
+      assign bg_min_h_vw = 100.0 | divided_by: bg_main.aspect_ratio | divided_by: total_ov | round: 3
+    endif
+    if bg_small != blank
+      assign total_ov_m = bg_ov_t_m | plus: bg_ov_b_m | divided_by: 100.0 | plus: 1
+      assign bg_min_h_vw_m = 100.0 | divided_by: bg_small.aspect_ratio | divided_by: total_ov_m | round: 3
+    endif
+  endif
+
+  # Feature image overflow, in px on a 1440px design
+  assign ov_t = s.overflow_top
+  assign ov_b = s.overflow_bottom
+  assign ov_t_vw = ov_t | divided_by: 14.4
+  assign ov_b_vw = ov_b | divided_by: 14.4
+  assign ov_t_max = ov_t | times: 1.78
+  assign ov_b_max = ov_b | times: 1.78
+
+  assign img_w = s.image_width
+  assign intro_max = 100 | minus: img_w | minus: 4
+
+  # Lift this section above its neighbours whenever anything overflows
+  assign needs_layer = false
+  if bg_main != blank
+    if bg_ov_t > 0 or bg_ov_b > 0 or bg_ov_t_m > 0 or bg_ov_b_m > 0
+      assign needs_layer = true
+    endif
+  endif
+  if feat_d != blank
+    if ov_t > 0 or ov_b > 0
+      assign needs_layer = true
+    endif
+  endif
+
+  assign section_class = 'hh-about hh-' | append: section.id
+  if feat_d != blank
+    assign section_class = section_class | append: ' has-media'
+  endif
+  if feat_m != blank and s.show_image_mobile
+    assign section_class = section_class | append: ' has-media-mobile'
+  endif
+-%}
+
+<style>
+  {%- if needs_layer -%}
+    #shopify-section-{{ section.id }} {
+      position: relative;
+      z-index: 3;
+    }
+  {%- endif -%}
+
+  .hh-{{ section.id }} {
+    position: relative;
+    isolation: isolate;
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+    {%- if bg_min_h_vw != blank %}
+      min-height: {{ bg_min_h_vw }}vw;
+    {%- endif %}
+  }
+  .hh-{{ section.id }} * { box-sizing: border-box; }
+
+  /* Background image: extends above and below the section */
+  .hh-{{ section.id }} .bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -{{ bg_ov_t }}%;
+    bottom: -{{ bg_ov_b }}%;
+    z-index: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hh-{{ section.id }} .bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ s.bg_position }};
+  }
+  .hh-{{ section.id }} .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+    pointer-events: none;
+  }
+
+  /* Content */
+  .hh-{{ section.id }} .inner {
+    position: relative;
+    z-index: 2;
+    max-width: 2560px;
+    width: 100%;
+    min-height: inherit;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: center;
+  }
+
+  .hh-{{ section.id }} .intro {
+    width: clamp(320px, 49vw, 1250px);
+    max-width: 100%;
+  }
+  .hh-{{ section.id }}.has-media .intro {
+    max-width: {{ intro_max }}vw;
+  }
+
+  .hh-{{ section.id }} .eyebrow {
+    font-size: clamp(11px, 0.82vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: {{ s.eyebrow_color }};
+    margin: 0 0 clamp(18px, 1.9vw, 48px);
+  }
+
+  .hh-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(40px, 4.9vw, 125px);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: {{ s.heading_color }};
+    margin: 0 0 clamp(24px, 2.6vw, 66px);
+  }
+  .hh-{{ section.id }} .heading .accent {
+    color: {{ s.accent_color }};
+    display: block;
+  }
+
+  .hh-{{ section.id }} .text {
+    font-size: clamp(16px, 1.34vw, 34px);
+    line-height: 1.4;
+    color: {{ s.text_color }};
+    margin: 0 0 clamp(28px, 3.4vw, 86px);
+  }
+
+  .hh-{{ section.id }} .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(12px, 1.19vw, 30px);
+  }
+
+  .hh-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 3.9vw, 100px);
+    min-height: clamp(48px, 3.86vw, 98px);
+    padding: 0 clamp(16px, 1.34vw, 34px);
+    font-size: clamp(14px, 1.04vw, 26px);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: opacity .2s ease, background-color .2s ease, color .2s ease;
+  }
+  .hh-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+  }
+  .hh-{{ section.id }} .btn:focus-visible {
+    outline: 2px solid {{ s.heading_color }};
+    outline-offset: 3px;
+  }
+  .hh-{{ section.id }} .btn-primary {
+    background: {{ s.accent_color }};
+    color: {{ s.btn1_text }};
+  }
+  .hh-{{ section.id }} .btn-primary:hover { opacity: .85; }
+  .hh-{{ section.id }} .btn-secondary {
+    background: {{ s.btn2_bg }};
+    color: {{ s.btn2_text }};
+    border-color: {{ s.btn2_bg }};
+  }
+  .hh-{{ section.id }} .btn-secondary:hover {
+    background: transparent;
+    color: {{ s.btn2_bg }};
+  }
+
+  /* Feature image (optional, right side) */
+  .hh-{{ section.id }} .media {
+    position: absolute;
+    z-index: 2;
+    right: {{ s.image_offset_right }}px;
+    top: calc(-1 * clamp(0px, {{ ov_t_vw }}vw, {{ ov_t_max }}px));
+    bottom: calc(-1 * clamp(0px, {{ ov_b_vw }}vw, {{ ov_b_max }}px));
+    width: {{ img_w }}%;
+    pointer-events: none;
+  }
+  .hh-{{ section.id }} .media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right center;
+  }
+  .hh-{{ section.id }} .media-mobile { display: none; }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .hh-{{ section.id }} {
+      {%- if bg_min_h_vw_m != blank %}
+        min-height: {{ bg_min_h_vw_m }}vw;
+      {%- else %}
+        min-height: 0;
+      {%- endif %}
+    }
+    .hh-{{ section.id }} .bg {
+      top: -{{ bg_ov_t_m }}%;
+      bottom: -{{ bg_ov_b_m }}%;
+    }
+    .hh-{{ section.id }} .inner {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .hh-{{ section.id }}.has-media-mobile .inner { padding-bottom: 0; }
+    .hh-{{ section.id }} .intro,
+    .hh-{{ section.id }}.has-media .intro {
+      width: 100%;
+      max-width: 100%;
+    }
+    .hh-{{ section.id }} .heading { font-size: clamp(36px, 10.5vw, 56px); }
+    .hh-{{ section.id }} .actions { flex-direction: column; }
+    .hh-{{ section.id }} .btn { width: 100%; }
+
+    .hh-{{ section.id }} .media { display: none; }
+    .hh-{{ section.id }} .media-mobile {
+      position: relative;
+      z-index: 2;
+      display: block;
+      padding: 32px 20px {{ s.padding_bottom_mobile }}px;
+    }
+    .hh-{{ section.id }} .media-mobile img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>
+
+<div class="{{ section_class }}">
+
+  {%- if bg_main != blank -%}
+    <picture class="bg" aria-hidden="true">
+      {%- if bg_small != blank -%}
+        <source
+          media="(max-width: 749px)"
+          srcset="{{ bg_small | image_url: width: 750 }} 750w, {{ bg_small | image_url: width: 1100 }} 1100w, {{ bg_small | image_url: width: 1500 }} 1500w"
+          sizes="100vw"
+        >
+      {%- endif -%}
+      {{ bg_main | image_url: width: 2650 | image_tag:
+        class: 'bg-img',
+        alt: '',
+        loading: 'eager',
+        fetchpriority: 'high',
+        sizes: '100vw',
+        widths: '1200, 1600, 2000, 2650'
+      }}
+    </picture>
+    {%- if s.overlay_opacity > 0 -%}
+      <div class="overlay" aria-hidden="true"></div>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="inner">
+    <div class="intro">
+      {%- if s.eyebrow != blank -%}
+        <p class="eyebrow">{{ s.eyebrow }}</p>
+      {%- endif -%}
+
+      <h1 class="heading">
+        {{ s.heading | newline_to_br }}
+        {%- if s.heading_accent != blank -%}
+          <span class="accent">{{ s.heading_accent }}</span>
+        {%- endif -%}
+      </h1>
+
+      {%- if s.text != blank -%}
+        <p class="text">{{ s.text | newline_to_br }}</p>
+      {%- endif -%}
+
+      {%- if s.btn1_label != blank or s.btn2_label != blank -%}
+        <div class="actions">
+          {%- if s.btn1_label != blank -%}
+            <a class="btn btn-primary" {% if s.btn1_link != blank %}href="{{ s.btn1_link }}"{% endif %}>
+              {{ s.btn1_label }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if s.btn2_label != blank -%}
+            <a class="btn btn-secondary" {% if s.btn2_link != blank %}href="{{ s.btn2_link }}"{% endif %}>
+              {{ s.btn2_label }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if feat_d != blank -%}
+    <div class="media">
+      {{ feat_d | image_url: width: 2000 | image_tag:
+        alt: feat_d.alt,
+        loading: 'eager',
+        sizes: '(min-width: 750px) 50vw, 100vw',
+        widths: '600, 900, 1200, 1600, 2000'
+      }}
+    </div>
+  {%- endif -%}
+
+  {%- if feat_m != blank and s.show_image_mobile -%}
+    <div class="media-mobile">
+      {{ feat_m | image_url: width: 1100 | image_tag:
+        alt: feat_m.alt,
+        loading: 'lazy',
+        sizes: '100vw',
+        widths: '500, 750, 1100'
+      }}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "About hero",
+  "tag": "section",
+  "class": "section-about-hero",
+  "disabled_on": { "groups": ["*"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "About Cards 101" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Press Enter to start each new line.", "default": "Where the\nhobby becomes\nyours." },
+    { "type": "text", "id": "heading_accent", "label": "Heading (accent color last line)", "info": "Optional. Leave empty to show only the heading above." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "From your first pack to the collection you've spent years building, there's a place for you at Cards 101." },
+
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "btn1_label", "label": "Primary button label", "default": "Explore the cards" },
+    { "type": "url", "id": "btn1_link", "label": "Primary button link" },
+    { "type": "text", "id": "btn2_label", "label": "Secondary button label", "default": "Visit our shop" },
+    { "type": "url", "id": "btn2_link", "label": "Secondary button link" },
+
+    { "type": "header", "content": "Background image" },
+    { "type": "paragraph", "content": "Use a PNG with transparent strips above and below the dark band. The overflow values are the strip heights as a percentage of the band height." },
+    { "type": "image_picker", "id": "bg_desktop", "label": "Desktop background image" },
+    { "type": "range", "id": "bg_overflow_top", "label": "Top overflow (desktop)", "min": 0, "max": 30, "step": 0.5, "unit": "%", "default": 9 },
+    { "type": "range", "id": "bg_overflow_bottom", "label": "Bottom overflow (desktop)", "min": 0, "max": 30, "step": 0.5, "unit": "%", "default": 9 },
+    { "type": "image_picker", "id": "bg_mobile", "label": "Mobile background image", "info": "Leave empty to use the desktop image on mobile too." },
+    { "type": "range", "id": "bg_overflow_top_mobile", "label": "Top overflow (mobile)", "min": 0, "max": 30, "step": 0.5, "unit": "%", "default": 9 },
+    { "type": "range", "id": "bg_overflow_bottom_mobile", "label": "Bottom overflow (mobile)", "min": 0, "max": 30, "step": 0.5, "unit": "%", "default": 9 },
+    { "type": "checkbox", "id": "match_image_height", "label": "Keep the image's proportions", "info": "Sets a minimum section height so the dark band in the image lines up with the section edges.", "default": true },
+    {
+      "type": "select", "id": "bg_position", "label": "Image position",
+      "options": [
+        { "value": "left center", "label": "Left" },
+        { "value": "center center", "label": "Center" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "right center"
+    },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
+
+    { "type": "header", "content": "Feature image (optional)" },
+    { "type": "paragraph", "content": "Only needed if the products are a separate PNG instead of part of the background image." },
+    { "type": "image_picker", "id": "feature_image", "label": "Image" },
+    { "type": "range", "id": "image_width", "label": "Width (desktop)", "min": 30, "max": 60, "step": 1, "unit": "%", "default": 45 },
+    { "type": "range", "id": "image_offset_right", "label": "Distance from right", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "overflow_top", "label": "Top overflow (1440px design)", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
+    { "type": "range", "id": "overflow_bottom", "label": "Bottom overflow (1440px design)", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 54 },
+    { "type": "checkbox", "id": "show_image_mobile", "label": "Show image on mobile (below text)", "default": true },
+    { "type": "image_picker", "id": "feature_image_mobile", "label": "Mobile image", "info": "Leave empty to use the desktop image." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background (used when there is no image)", "default": "#080808" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#FB0101" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#FFFFFF" },
+    { "type": "color", "id": "accent_color", "label": "Accent / primary button", "default": "#FB0101" },
+    { "type": "color", "id": "btn1_text", "label": "Primary button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn2_bg", "label": "Secondary button background", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn2_text", "label": "Secondary button text", "default": "#000000" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 68 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 68 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [
+    { "name": "About hero" }
+  ]
+}
+{% endschema %}

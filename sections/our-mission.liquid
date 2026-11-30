@@ -1,0 +1,115 @@
+{%- comment -%}
+  Section: Our mission (statement banner)
+  File: sections/our-mission.liquid
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign fs = s.statement_size
+  assign fs_vw = fs | divided_by: 14.4
+  assign fs_max = fs | times: 1.78
+-%}
+
+<style>
+  .om-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.text_color }};
+  }
+  .om-{{ section.id }} * { box-sizing: border-box; }
+
+  .om-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .om-{{ section.id }} .eyebrow {
+    color: {{ s.eyebrow_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(14px, 1.53vw, 39px);
+  }
+
+  .om-{{ section.id }} .statement {
+    max-width: {{ s.max_width }}%;
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(22px, {{ fs_vw }}vw, {{ fs_max }}px);
+    line-height: 1.5;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: {{ s.text_color }};
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .om-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .om-{{ section.id }} .statement { max-width: 100%; line-height: 1.35; }
+  }
+</style>
+
+<div class="om-{{ section.id }}">
+  <div class="inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="eyebrow">{{ s.eyebrow }}</p>
+    {%- endif -%}
+    {%- if s.statement != blank -%}
+      <p class="statement">{{ s.statement | newline_to_br }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Our mission",
+  "tag": "section",
+  "class": "section-our-mission",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our mission" },
+    { "type": "textarea", "id": "statement", "label": "Statement", "default": "To help every collector find their next favorite card, whether it’s their first pack or their thousandth, with great product, fair offers, and a team that loves to talk cards." },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "statement_size", "label": "Statement size (1440px design)", "min": 20, "max": 48, "step": 1, "unit": "px", "default": 31 },
+    { "type": "range", "id": "max_width", "label": "Statement width", "min": 50, "max": 100, "step": 1, "unit": "%", "default": 92 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#fb0101" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Statement", "default": "#ffffff" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 72 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 44 }
+  ],
+  "presets": [
+    { "name": "Our mission" }
+  ]
+}
+{% endschema %}

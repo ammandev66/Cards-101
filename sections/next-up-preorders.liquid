@@ -1,0 +1,513 @@
+{%- liquid
+  assign s = section.settings
+
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.6
+  assign pb_vw = pb | divided_by: 25.6
+
+  assign date_parts = s.date_metafield | split: '.'
+  assign label_parts = s.label_metafield | split: '.'
+
+  assign cols = section.blocks.size | at_least: 1
+-%}
+
+<div
+  class="nxt" id="preorder"
+  style="
+    --nxt-bg: {{ s.bg_color }};
+    --nxt-heading: {{ s.heading_color }};
+    --nxt-text: {{ s.text_color }};
+    --nxt-accent: {{ s.accent_color }};
+    --nxt-btn-text: {{ s.btn_text_color }};
+    --nxt-card-bg: {{ s.card_bg }};
+    --nxt-card-text: {{ s.card_text }};
+    --nxt-card-muted: {{ s.card_muted }};
+    --nxt-cols: {{ cols }};
+    --nxt-speed: {{ s.hover_speed }}s;
+    --nxt-img-ratio: {{ s.img_ratio | default: '1.6' }};
+    --nxt-img-fit: {{ s.img_fit | default: 'contain' }};
+    --nxt-pt: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+    --nxt-pb: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+    --nxt-pt-m: {{ s.padding_top_mobile }}px;
+    --nxt-pb-m: {{ s.padding_bottom_mobile }}px;
+  "
+>
+  <div class="nxt__inner">
+
+    <div class="nxt__intro">
+      {%- if s.eyebrow != blank -%}
+        <p class="nxt__eyebrow">{{ s.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if s.heading != blank -%}
+        <h2 class="nxt__heading">{{ s.heading | newline_to_br }}</h2>
+      {%- endif -%}
+
+      {%- if s.text != blank -%}
+        <p class="nxt__text">{{ s.text | newline_to_br }}</p>
+      {%- endif -%}
+
+      {%- if s.btn_label != blank -%}
+        <a class="nxt__btn" {% if s.btn_link != blank %}href="{{ s.btn_link }}"{% endif %}>
+          {{ s.btn_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="nxt__cards">
+      {%- for block in section.blocks -%}
+        {%- assign product = block.settings.product -%}
+
+        {%- if product != blank -%}
+          {%- liquid
+            # Release date: block text first, then metafield
+            assign release_date = block.settings.date
+            if release_date == blank and date_parts.size == 2
+              assign date_mf = product.metafields[date_parts[0]][date_parts[1]]
+              if date_mf != blank
+                if date_mf.type == 'date' or date_mf.type == 'date_time'
+                  assign release_date = date_mf.value | date: '%b %d'
+                else
+                  assign release_date = date_mf.value
+                endif
+              endif
+            endif
+
+            # Small label above the title: metafield, falls back to product type
+            assign card_label = ''
+            if label_parts.size == 2
+              assign label_mf = product.metafields[label_parts[0]][label_parts[1]]
+              if label_mf != blank
+                assign card_label = label_mf.value
+              endif
+            endif
+            if card_label == blank
+              assign card_label = product.type
+            endif
+          -%}
+
+          <article class="nxt-card" {{ block.shopify_attributes }}>
+            <div class="nxt-card__top">
+              <span class="nxt-card__date">{{ release_date }}</span>
+              {%- if block.settings.tag != blank -%}
+                <span class="nxt-card__tag">{{ block.settings.tag }}</span>
+              {%- endif -%}
+            </div>
+
+            <div class="nxt-card__media">
+              {%- if product.featured_image != blank -%}
+                {{
+                  product.featured_image
+                  | image_url: width: 800
+                  | image_tag:
+                    class: 'nxt-card__img',
+                    widths: '300, 450, 600, 800',
+                    sizes: '(min-width: 1100px) 22vw, (min-width: 750px) 45vw, 78vw',
+                    alt: product.featured_image.alt | default: product.title,
+                    loading: 'lazy'
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'nxt-card__img nxt-card__img--placeholder' }}
+              {%- endif -%}
+            </div>
+
+            <div class="nxt-card__body">
+              {%- if card_label != blank -%}
+                <p class="nxt-card__label">{{ card_label }}</p>
+              {%- endif -%}
+
+              <h3 class="nxt-card__title">{{ product.title }}</h3>
+
+              <a class="nxt-card__link" href="{{ product.url }}">
+                <span>{{ s.card_link_label }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                <span class="visually-hidden">: {{ product.title }}</span>
+              </a>
+            </div>
+          </article>
+        {%- elsif request.design_mode -%}
+          <div class="nxt__empty" {{ block.shopify_attributes }}>Select a product for this card.</div>
+        {%- endif -%}
+      {%- else -%}
+        {%- if request.design_mode -%}
+          <div class="nxt__empty">Add "Pre-order card" blocks and pick a product for each.</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  @property --nxt-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .nxt {
+    background: var(--nxt-bg);
+    color: var(--nxt-heading);
+  }
+  .nxt * { box-sizing: border-box; }
+
+  .nxt__inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: var(--nxt-pt);
+    padding-bottom: var(--nxt-pb);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: center;
+    gap: clamp(32px, 3.5vw, 90px);
+  }
+
+  /* Intro */
+  .nxt__intro {
+    width: clamp(320px, 28vw, 720px);
+    flex-shrink: 0;
+  }
+  .nxt__eyebrow {
+    margin: 0 0 clamp(16px, 0.9375vw, 24px);
+    font-size: clamp(10px, 0.859vw, 22px);
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--nxt-text);
+  }
+  .nxt__heading {
+    margin: 0 0 clamp(20px, 1.25vw, 32px);
+    font-size: clamp(40px, 4.414vw, 113px);
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -0.017em;
+    text-transform: uppercase;
+    color: var(--nxt-heading);
+  }
+  .nxt__text {
+    margin: 0 0 clamp(24px, 1.5vw, 40px);
+    font-size: clamp(14px, 0.9375vw, 24px);
+    line-height: 1.55;
+    color: var(--nxt-text);
+  }
+  .nxt__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(12px, 0.625vw, 16px);
+    font-size: clamp(14px, 0.859vw, 22px);
+    font-weight: 700;
+    text-decoration: none;
+    padding: clamp(18px, 1.172vw, 30px) clamp(28px, 1.875vw, 48px);
+    background: var(--nxt-accent);
+    color: var(--nxt-btn-text);
+    transition: opacity 0.2s ease;
+  }
+  .nxt__btn:hover { opacity: 0.85; }
+  .nxt__btn svg {
+    width: clamp(18px, 1.094vw, 28px);
+    height: clamp(18px, 1.094vw, 28px);
+    flex-shrink: 0;
+  }
+
+  /* Cards */
+  .nxt__cards {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--nxt-cols), minmax(0, 1fr));
+    gap: clamp(16px, 1.6vw, 40px);
+    align-items: stretch;
+  }
+  .nxt__empty {
+    padding: 24px;
+    color: var(--nxt-text);
+    border: 1px dashed var(--nxt-text);
+  }
+
+  .nxt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--nxt-card-bg);
+    color: var(--nxt-card-text);
+    padding: clamp(16px, 1.72vw, 44px);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Red moving border (hover) */
+  .nxt-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background:
+      conic-gradient(from var(--nxt-angle), transparent 0 55%, var(--nxt-accent) 100%),
+      linear-gradient(color-mix(in srgb, var(--nxt-accent) 25%, transparent), color-mix(in srgb, var(--nxt-accent) 25%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  @keyframes nxt-spin {
+    to { --nxt-angle: 360deg; }
+  }
+
+  @media (hover: hover) {
+    .nxt-card:hover { transform: translateY(-4px); }
+    .nxt-card:hover::before {
+      opacity: 1;
+      animation: nxt-spin var(--nxt-speed) linear infinite;
+    }
+    .nxt-card:hover .nxt-card__img { scale: 1.04; }
+    .nxt-card:hover .nxt-card__link svg { translate: 6px 0; }
+  }
+  .nxt-card:has(:focus-visible)::before {
+    opacity: 1;
+    animation: nxt-spin var(--nxt-speed) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nxt-card,
+    .nxt-card:hover { transform: none; }
+    .nxt-card:hover::before,
+    .nxt-card:has(:focus-visible)::before { animation: none; }
+  }
+
+  .nxt-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: clamp(10px, 0.859vw, 22px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .nxt-card__date { color: var(--nxt-accent); }
+  .nxt-card__tag { color: var(--nxt-card-text); }
+
+  /* Image box: same shape on every card, whatever the image size is */
+  .nxt-card__media {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: var(--nxt-img-ratio);
+    margin: clamp(10px, 1vw, 26px) 0;
+    overflow: hidden;
+  }
+  .nxt-card__img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--nxt-img-fit);
+    object-position: center;
+    transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nxt-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .nxt-card__label {
+    margin: 0 0 clamp(10px, 0.9vw, 22px);
+    font-size: clamp(10px, 0.859vw, 22px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--nxt-card-muted);
+  }
+  .nxt-card__title {
+    margin: 0 0 clamp(14px, 1.2vw, 30px);
+    font-size: clamp(16px, 1.29vw, 33px);
+    line-height: 1.4;
+    font-weight: 700;
+    color: var(--nxt-card-text);
+  }
+
+  .nxt-card__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    font-size: clamp(13px, 1.02vw, 26px);
+    font-weight: 700;
+    color: var(--nxt-card-text);
+    text-decoration: none;
+  }
+  .nxt-card__link svg {
+    flex-shrink: 0;
+    width: clamp(18px, 1.17vw, 30px);
+    height: clamp(18px, 1.17vw, 30px);
+    transition: translate 0.25s ease;
+  }
+  /* Stretched link: the whole card is clickable */
+  .nxt-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .nxt-card__link:focus-visible { outline: none; }
+
+  /* Tablet: stacked layout */
+  @media (max-width: 1099px) {
+    .nxt__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(28px, 4vw, 48px);
+    }
+    .nxt__intro { width: 100%; }
+    .nxt__heading { font-size: clamp(40px, 7vw, 76px); }
+    .nxt__eyebrow { font-size: 11px; }
+    .nxt__text { font-size: 16px; }
+    .nxt__cards {
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .nxt-card__top,
+    .nxt-card__label { font-size: 11px; }
+    .nxt-card__title { font-size: 18px; }
+    .nxt-card__link { font-size: 14px; }
+  }
+
+  /* Mobile: swipeable row */
+  @media (max-width: 749px) {
+    .nxt__inner {
+      padding-top: var(--nxt-pt-m);
+      padding-bottom: var(--nxt-pb-m);
+    }
+    .nxt__heading { font-size: clamp(36px, 11.3vw, 56px); }
+    .nxt__btn { width: 100%; }
+    .nxt__cards {
+      display: flex;
+      gap: 16px;
+      margin-left: -20px;
+      margin-right: -20px;
+      width: calc(100% + 40px);
+      padding: 4px 20px 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 20px;
+      scrollbar-width: none;
+    }
+    .nxt__cards::-webkit-scrollbar { display: none; }
+    .nxt-card {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Pre-order cards",
+  "tag": "section",
+  "class": "section-next-up",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "03 / On deck" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Next up.\nGet in early." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Keep an eye on the next wave of releases.\nYour next favorite could be just around the corner." },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Explore pre-orders" },
+    { "type": "url", "id": "btn_link", "label": "Button link" },
+
+    { "type": "header", "content": "Cards" },
+    { "type": "text", "id": "card_link_label", "label": "Card link text", "default": "View release", "info": "The link always goes to the product page." },
+    {
+      "type": "text",
+      "id": "date_metafield",
+      "label": "Release date metafield (namespace.key)",
+      "default": "custom.release_date",
+      "info": "Used when a card's date field is empty. Works with date, date and time, or single line text metafields."
+    },
+    {
+      "type": "text",
+      "id": "label_metafield",
+      "label": "Small label metafield (namespace.key)",
+      "default": "custom.card_label",
+      "info": "The line above the title (e.g. RACING · HOBBY BOX). Falls back to the product type when empty."
+    },
+    { "type": "range", "id": "hover_speed", "label": "Red border speed (seconds per round)", "min": 1, "max": 6, "step": 0.5, "unit": "s", "default": 2.5 },
+    {
+      "type": "select",
+      "id": "img_ratio",
+      "label": "Image box shape",
+      "options": [
+        { "value": "1", "label": "Square (1:1)" },
+        { "value": "1.333", "label": "Landscape (4:3)" },
+        { "value": "1.6", "label": "Wide (16:10)" },
+        { "value": "1.778", "label": "Wide (16:9)" },
+        { "value": "0.8", "label": "Portrait (4:5)" }
+      ],
+      "default": "1.6"
+    },
+    {
+      "type": "select",
+      "id": "img_fit",
+      "label": "Image fit",
+      "options": [
+        { "value": "contain", "label": "Show whole image (no crop)" },
+        { "value": "cover", "label": "Fill the box (crops edges)" }
+      ],
+      "default": "contain",
+      "info": "Show whole image keeps the product fully visible and may leave empty space. Fill the box crops."
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#B5B5B5" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#FB0101" },
+    { "type": "color", "id": "btn_text_color", "label": "Button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_text", "label": "Card text", "default": "#000000" },
+    { "type": "color", "id": "card_muted", "label": "Card small label", "default": "#6B6B6B" },
+
+    { "type": "header", "content": "Spacing - Desktop (2560px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 120 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 120 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "release",
+      "name": "Pre-order card",
+      "limit": 3,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "date", "label": "Release date text", "default": "Oct 09", "info": "Leave empty to use the release date metafield." },
+        { "type": "text", "id": "tag", "label": "Status tag", "default": "Pre-order" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Pre-order cards",
+      "blocks": [
+        { "type": "release", "settings": { "date": "Oct 09", "tag": "Pre-order" } },
+        { "type": "release", "settings": { "date": "Oct 23", "tag": "Pre-order" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

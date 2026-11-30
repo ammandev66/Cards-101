@@ -1,0 +1,166 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+-%}
+
+<style>
+  .cta-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .cta-{{ section.id }} * { box-sizing: border-box; }
+
+  .cta-{{ section.id }} .inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 102px);
+  }
+
+  .cta-{{ section.id }} .content { min-width: 0; }
+
+  .cta-{{ section.id }} .eyebrow {
+    margin: 0 0 clamp(10px, 1.2vw, 31px);
+    font-size: clamp(11px, 0.84vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: {{ s.eyebrow_color }};
+  }
+
+  .cta-{{ section.id }} .heading {
+    margin: 0;
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(24px, 2vw, 51px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: {{ s.heading_color }};
+  }
+
+  .cta-{{ section.id }} .text {
+    margin: clamp(14px, 1.7vw, 44px) 0 0;
+    font-size: clamp(15px, 1vw, 26px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+  }
+  .cta-{{ section.id }} .text p { margin: 0; }
+  .cta-{{ section.id }} .text a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+  .cta-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: clamp(24px, 3vw, 77px);
+    min-width: clamp(240px, 18.6vw, 476px);
+    min-height: clamp(48px, 3.6vw, 92px);
+    padding: 0 clamp(16px, 1.4vw, 36px);
+    background: {{ s.btn_bg }};
+    color: {{ s.btn_text }};
+    font-size: clamp(15px, 1.12vw, 29px);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: opacity .2s ease;
+  }
+  .cta-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    transition: translate .25s ease;
+  }
+  .cta-{{ section.id }} .btn:hover { opacity: .88; }
+  .cta-{{ section.id }} .btn:hover svg { translate: 4px 0; }
+  .cta-{{ section.id }} .btn:focus-visible {
+    outline: 2px solid {{ s.heading_color }};
+    outline-offset: 3px;
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .cta-{{ section.id }} .inner {
+      flex-direction: column;
+      align-items: stretch;
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .cta-{{ section.id }} .btn { width: 100%; min-width: 0; }
+  }
+</style>
+
+<div class="cta-{{ section.id }}">
+  <div class="inner">
+    <div class="content">
+      {%- if s.eyebrow != blank -%}
+        <p class="eyebrow">{{ s.eyebrow }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="heading">{{ s.heading }}</h2>
+      {%- endif -%}
+      {%- if s.text != blank -%}
+        <div class="text">{{ s.text }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if s.btn_label != blank -%}
+      <a class="btn" {% if s.btn_link != blank %}href="{{ s.btn_link }}"{% endif %}>
+        {{ s.btn_label }}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "CTA banner",
+  "tag": "section",
+  "class": "section-cta-banner",
+  "disabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A little help goes a long way" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your collection. Your kind of cards." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Looking for something specific? Start a conversation with our team.</p>" },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "btn_label", "label": "Label", "default": "Visit our shop" },
+    { "type": "url", "id": "btn_link", "label": "Link" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#080808" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#FB0101" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#FB0101" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 44 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "presets": [
+    { "name": "CTA banner" }
+  ]
+}
+{% endschema %}

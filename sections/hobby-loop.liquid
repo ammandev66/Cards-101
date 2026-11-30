@@ -1,0 +1,319 @@
+{%- comment -%}
+  Section: Stay in the hobby loop (newsletter signup)
+  File: sections/hobby-loop.liquid
+{%- endcomment -%}
+
+{%- liquid
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = section.settings.padding_top
+  assign pb = section.settings.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+-%}
+
+<style>
+  .hl-{{ section.id }} {
+    background: {{ section.settings.bg_color }};
+    color: {{ section.settings.text_color }};
+  }
+  .hl-{{ section.id }} * { box-sizing: border-box; }
+
+  .hl-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 4.44vw, 114px);
+  }
+
+  /* Left */
+  .hl-{{ section.id }} .intro { flex: 1; min-width: 0; }
+
+  .hl-{{ section.id }} .eyebrow {
+    font-size: clamp(11px, 0.76vw, 20px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 clamp(14px, 1.39vw, 36px);
+  }
+
+  .hl-{{ section.id }} .heading {
+    font-size: clamp(38px, 4.17vw, 107px);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.017em;
+    text-transform: uppercase;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 clamp(14px, 1.39vw, 36px);
+  }
+
+  .hl-{{ section.id }} .text {
+    font-size: clamp(15px, 1.11vw, 28px);
+    line-height: 1.5;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+  }
+
+  /* Right */
+  .hl-{{ section.id }} .signup {
+    width: clamp(420px, 41.67vw, 1068px);
+    flex-shrink: 0;
+  }
+
+  .hl-{{ section.id }} .field {
+    display: flex;
+    background: {{ section.settings.field_bg }};
+    padding: clamp(6px, 0.56vw, 14px);
+    gap: clamp(6px, 0.56vw, 14px);
+  }
+
+  .hl-{{ section.id }} .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .hl-{{ section.id }} input[type="email"] {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: clamp(15px, 1.11vw, 28px);
+    color: #111111;
+    padding: 0 clamp(12px, 1.11vw, 28px);
+    height: clamp(48px, 3.89vw, 100px);
+    outline: none;
+    border-radius: 0;
+  }
+  .hl-{{ section.id }} input[type="email"]::placeholder { color: #8a8a8a; opacity: 1; }
+  .hl-{{ section.id }} .field:focus-within { box-shadow: 0 0 0 3px {{ section.settings.btn_bg }}; }
+
+  .hl-{{ section.id }} button {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(12px, 1.11vw, 28px);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    background: {{ section.settings.btn_bg }};
+    color: {{ section.settings.btn_text }};
+    font-size: clamp(14px, 1.04vw, 27px);
+    font-weight: 700;
+    padding: 0 clamp(20px, 1.94vw, 50px);
+    height: clamp(48px, 3.89vw, 100px);
+    white-space: nowrap;
+    transition: opacity .2s ease;
+  }
+  .hl-{{ section.id }} button:hover { opacity: .85; }
+  .hl-{{ section.id }} button:focus-visible { outline: 2px solid {{ section.settings.btn_text }}; outline-offset: -4px; }
+  .hl-{{ section.id }} button svg {
+    width: clamp(16px, 1.25vw, 32px);
+    height: clamp(16px, 1.25vw, 32px);
+  }
+
+  .hl-{{ section.id }} .disclaimer {
+    font-size: clamp(12px, 0.83vw, 21px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: {{ section.settings.text_color }};
+    margin: clamp(12px, 1.11vw, 28px) 0 0;
+  }
+
+  .hl-{{ section.id }} .message {
+    font-size: clamp(15px, 1.04vw, 27px);
+    font-weight: 700;
+    line-height: 1.5;
+    margin: clamp(10px, 0.83vw, 21px) 0 0;
+  }
+  .hl-{{ section.id }} .success {
+    background: {{ section.settings.field_bg }};
+    color: #111111;
+    padding: clamp(18px, 1.67vw, 43px);
+    margin: 0;
+    font-size: clamp(16px, 1.25vw, 32px);
+  }
+  .hl-{{ section.id }} .error { color: {{ section.settings.text_color }}; text-decoration: underline; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .hl-{{ section.id }} .inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 40px;
+    }
+    .hl-{{ section.id }} .intro,
+    .hl-{{ section.id }} .signup { width: 100%; flex: none; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .hl-{{ section.id }} .inner {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      gap: 28px;
+    }
+    .hl-{{ section.id }} .field { flex-direction: column; }
+    .hl-{{ section.id }} input[type="email"] { height: 52px; }
+    .hl-{{ section.id }} button { justify-content: space-between; height: 52px; }
+  }
+  @media (max-width: 768px) {
+  .signup input {
+
+padding: 12px !important;
+    border: 1px solid black !important;
+  }
+}
+</style>
+
+<div class="hl-{{ section.id }}">
+  <div class="inner">
+
+    <div class="intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="heading">{{ section.settings.heading | newline_to_br }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <p class="text">{{ section.settings.text | newline_to_br }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="signup">
+      {%- comment -%}
+        No custom form id here on purpose. With an id, Shopify redirects to ?customer_posted=true#HobbyLoop-...
+        and that hash jump scrolls the locked html/body on desktop, leaving white space under the footer.
+      {%- endcomment -%}
+      {%- form 'customer' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="message success" role="status" data-hl-feedback>{{ section.settings.success_message }}</p>
+        {%- else -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+
+          <div class="field">
+            <label class="sr-only" for="HobbyLoopEmail-{{ section.id }}">{{ section.settings.placeholder }}</label>
+            <input
+              id="HobbyLoopEmail-{{ section.id }}"
+              type="email"
+              name="contact[email]"
+              value="{{ form.email }}"
+              placeholder="{{ section.settings.placeholder }}"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              required
+              {% if form.errors %}aria-invalid="true" aria-describedby="HobbyLoopError-{{ section.id }}"{% endif %}
+            >
+            <button type="submit">
+              {{ section.settings.btn_label }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+
+          {%- if form.errors -%}
+            <p class="message error" id="HobbyLoopError-{{ section.id }}" role="alert" data-hl-feedback>
+              {%- for field in form.errors -%}
+                {%- if field == 'form' -%}
+                  {{ form.errors.messages[field] }}
+                {%- else -%}
+                  {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+                {%- endif -%}
+                {%- unless forloop.last %} {% endunless -%}
+              {%- endfor -%}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.disclaimer != blank -%}
+            <p class="disclaimer">{{ section.settings.disclaimer }}</p>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+
+  </div>
+</div>
+
+{%- comment -%} After the page reloads from submit, bring the message back into view without letting the locked html/body slide {%- endcomment -%}
+<script>
+  (function () {
+    // Old links that still carry the #HobbyLoop-... hash: drop it so the browser does not jump
+    if (location.hash.indexOf('#HobbyLoop-') === 0) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    // On desktop, html/body can be locked with overflow:hidden but still get scrolled by script.
+    // Put them back at 0 so the page never slides up and leaves white space under the footer.
+    function unshift() {
+      var root = document.documentElement;
+      var locked =
+        getComputedStyle(root).overflow === 'hidden' ||
+        getComputedStyle(document.body).overflowY === 'hidden';
+      if (locked) {
+        root.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+    }
+
+    var el = document.querySelector('#shopify-section-{{ section.id }} [data-hl-feedback]');
+    if (el) {
+      el.scrollIntoView({ block: 'center' });
+      unshift();
+      window.addEventListener('load', unshift);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hobby loop (newsletter)",
+  "tag": "section",
+  "class": "section-hobby-loop",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Stay in the hobby loop" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Good cards.\nGreat mail." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "New arrivals, shop news, and events. Straight to your inbox." },
+
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "placeholder", "label": "Email placeholder", "default": "Enter your email address" },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Count me in" },
+    { "type": "text", "id": "disclaimer", "label": "Disclaimer", "default": "By subscribing, you agree to receive marketing emails. Unsubscribe anytime." },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "You're in. Watch your inbox for good cards and great mail." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ff0000" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#000000" },
+    { "type": "color", "id": "field_bg", "label": "Field background", "default": "#ffffff" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#000000" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#ffffff" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 80 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "presets": [
+    { "name": "Hobby loop (newsletter)" }
+  ]
+}
+{% endschema %}

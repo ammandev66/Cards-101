@@ -1,0 +1,253 @@
+{%- comment -%}
+  Section: Let's clear a few things up (FAQ accordion)
+  File: sections/good-question.liquid
+{%- endcomment -%}
+
+{%- liquid
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = section.settings.padding_top
+  assign pb = section.settings.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+-%}
+
+<style>
+  .gq-{{ section.id }} {
+    background: {{ section.settings.bg_color }};
+    color: {{ section.settings.heading_color }};
+  }
+  .gq-{{ section.id }} * { box-sizing: border-box; }
+
+  .gq-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: clamp(32px, 4.44vw, 114px);
+  }
+
+  /* Left */
+  .gq-{{ section.id }} .intro {
+    width: clamp(320px, 33.33vw, 854px);
+    flex-shrink: 0;
+  }
+
+  .gq-{{ section.id }} .eyebrow {
+    color: {{ section.settings.accent_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.125em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(16px, 1.67vw, 43px);
+  }
+
+  .gq-{{ section.id }} .heading {
+    font-size: clamp(36px, 3.89vw, 100px);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -0.021em;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 clamp(18px, 1.94vw, 50px);
+  }
+
+  .gq-{{ section.id }} .text {
+    font-size: clamp(15px, 1.18vw, 30px);
+    line-height: 1.55;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+  }
+
+  /* Right */
+  .gq-{{ section.id }} .list {
+    width: clamp(480px, 52.78vw, 1351px);
+    min-width: 0;
+  }
+
+  .gq-{{ section.id }} .item {
+    border-bottom: 1px solid {{ section.settings.divider_color }};
+    transition: background .2s ease;
+  }
+  .gq-{{ section.id }} .item[open] {
+    background: {{ section.settings.open_bg }};
+    border-bottom-color: transparent;
+  }
+
+  .gq-{{ section.id }} summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 1.67vw, 43px);
+    padding: clamp(18px, 1.94vw, 50px);
+    font-size: clamp(16px, 1.25vw, 32px);
+    font-weight: 700;
+    line-height: 1.35;
+    color: {{ section.settings.heading_color }};
+  }
+  .gq-{{ section.id }} summary::-webkit-details-marker { display: none; }
+  .gq-{{ section.id }} summary:focus-visible { outline: 2px solid {{ section.settings.accent_color }}; outline-offset: -2px; }
+
+  .gq-{{ section.id }} .toggle-icon {
+    position: relative;
+    width: clamp(14px, 1.11vw, 28px);
+    height: clamp(14px, 1.11vw, 28px);
+    flex-shrink: 0;
+  }
+  .gq-{{ section.id }} .toggle-icon::before,
+  .gq-{{ section.id }} .toggle-icon::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .gq-{{ section.id }} .toggle-icon::before { width: 88%; height: 2px; }
+  .gq-{{ section.id }} .toggle-icon::after { width: 2px; height: 88%; transition: opacity .2s ease; }
+  .gq-{{ section.id }} .item[open] .toggle-icon::after { opacity: 0; }
+
+  .gq-{{ section.id }} .answer {
+    padding: 0 clamp(48px, 5vw, 128px) clamp(22px, 2.22vw, 57px) clamp(18px, 1.94vw, 50px);
+    font-size: clamp(14px, 1.04vw, 27px);
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+  }
+  .gq-{{ section.id }} .answer p { margin: 0; }
+  .gq-{{ section.id }} .answer p + p { margin-top: 0.8em; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .gq-{{ section.id }} .inner {
+      flex-direction: column;
+      gap: 48px;
+    }
+    .gq-{{ section.id }} .intro,
+    .gq-{{ section.id }} .list { width: 100%; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .gq-{{ section.id }} .inner {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      gap: 32px;
+    }
+    .gq-{{ section.id }} summary { padding: 20px 16px; }
+    .gq-{{ section.id }} .answer { padding: 0 16px 24px; }
+  }
+</style>
+
+<div class="gq-{{ section.id }}">
+  <div class="inner" id="faq-scroll">
+
+    <div class="intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="heading">{{ section.settings.heading | newline_to_br }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <p class="text">{{ section.settings.text | newline_to_br }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="list" data-gq-list>
+        {%- for block in section.blocks -%}
+          <details class="item" {% if section.settings.first_open and forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+            <summary>
+              <span>{{ block.settings.question }}</span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="answer">{{ block.settings.answer }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{%- if section.settings.single_open -%}
+<script>
+  (function () {
+    var list = document.querySelector('#shopify-section-{{ section.id }} [data-gq-list]');
+    if (!list) return;
+    list.addEventListener('toggle', function (e) {
+      if (!e.target.open) return;
+      list.querySelectorAll('details[open]').forEach(function (d) {
+        if (d !== e.target) d.open = false;
+      });
+    }, true);
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Good questions (FAQ)",
+  "tag": "section",
+  "class": "section-good-questions",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "08 / Good questions" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Let's clear\na few things up." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Getting started or coming back to the hobby?\nThere's always something new to discover." },
+
+    { "type": "header", "content": "Behavior" },
+    { "type": "checkbox", "id": "first_open", "label": "Open first question by default", "default": true },
+    { "type": "checkbox", "id": "single_open", "label": "Only one open at a time", "default": true },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "open_bg", "label": "Open item background", "default": "#f3f3f1" },
+    { "type": "color", "id": "heading_color", "label": "Heading / questions", "default": "#111111" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#6b6b6b" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#e10600" },
+    { "type": "color", "id": "divider_color", "label": "Divider lines", "default": "#e6e6e6" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Do you buy cards and collections?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Add your answer here.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Good questions (FAQ)",
+      "blocks": [
+        { "type": "question", "settings": { "question": "Do you buy cards and collections?", "answer": "<p>Yes. Bring one card or a whole collection to Cards 101 for a free evaluation. We buy sports cards and TCG, with cash or store credit options.</p>" } },
+        { "type": "question", "settings": { "question": "I'm new to collecting. Where should I start?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "question", "settings": { "question": "What is the difference between a hobby box and a single?", "answer": "<p>Add your answer here.</p>" } },
+        { "type": "question", "settings": { "question": "Can I visit Cards 101 in person?", "answer": "<p>Add your answer here.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

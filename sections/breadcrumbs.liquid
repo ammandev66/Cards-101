@@ -1,0 +1,218 @@
+{%- liquid
+  assign s = section.settings
+  assign sep = '%%'
+  assign crumbs = s.home_label | append: '::' | append: routes.root_url
+
+  case request.page_type
+    when 'product'
+      if collection
+        assign crumbs = crumbs | append: sep | append: collection.title | append: '::' | append: collection.url
+      endif
+      assign crumbs = crumbs | append: sep | append: product.title | append: '::'
+
+    when 'collection'
+      if current_tags
+        assign tag_title = current_tags | join: ' + '
+        assign crumbs = crumbs | append: sep | append: collection.title | append: '::' | append: collection.url
+        assign crumbs = crumbs | append: sep | append: tag_title | append: '::'
+      else
+        assign crumbs = crumbs | append: sep | append: collection.title | append: '::'
+      endif
+
+    when 'list-collections'
+      assign crumbs = crumbs | append: sep | append: s.collections_label | append: '::'
+
+    when 'page'
+      assign crumbs = crumbs | append: sep | append: page.title | append: '::'
+
+    when 'blog'
+      if current_tags
+        assign tag_title = current_tags | join: ' + '
+        assign crumbs = crumbs | append: sep | append: blog.title | append: '::' | append: blog.url
+        assign crumbs = crumbs | append: sep | append: tag_title | append: '::'
+      else
+        assign crumbs = crumbs | append: sep | append: blog.title | append: '::'
+      endif
+
+    when 'article'
+      assign crumbs = crumbs | append: sep | append: blog.title | append: '::' | append: blog.url
+      assign crumbs = crumbs | append: sep | append: article.title | append: '::'
+
+    when 'search'
+      assign crumbs = crumbs | append: sep | append: s.search_label | append: '::'
+
+    when 'cart'
+      assign crumbs = crumbs | append: sep | append: s.cart_label | append: '::'
+
+    else
+      assign crumbs = crumbs | append: sep | append: page_title | append: '::'
+  endcase
+
+  assign crumb_list = crumbs | split: sep
+
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+  assign fs = s.font_size
+  assign fs_vw = fs | divided_by: 14.4
+  assign fs_max = fs | times: 1.6
+-%}
+
+{%- if request.page_type != 'index' and crumb_list.size > 1 -%}
+  <style>
+    .bc-{{ section.id }} {
+      background: {{ s.bg_color }};
+    }
+    .bc-{{ section.id }} .inner {
+      max-width: 2560px;
+      margin: 0 auto;
+      padding-top: clamp(12px, {{ pt_vw }}vw, {{ pt_max }}px);
+      padding-bottom: clamp(12px, {{ pb_vw }}vw, {{ pb_max }}px);
+      padding-left: clamp(20px, 4.297vw, 110px);
+      padding-right: clamp(20px, 4.297vw, 110px);
+    }
+    .bc-{{ section.id }} .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: 4px;
+      font-size: clamp(12px, {{ fs_vw }}vw, {{ fs_max }}px);
+      line-height: 1.4;
+      color: {{ s.text_color }};
+    }
+    .bc-{{ section.id }} .item {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .bc-{{ section.id }} .item + .item::before {
+      content: "{{ s.separator }}";
+      content: "{{ s.separator }}" / "";
+      margin-inline: 0.75em;
+      color: {{ s.separator_color }};
+    }
+    .bc-{{ section.id }} a {
+      color: {{ s.text_color }};
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .bc-{{ section.id }} a:hover {
+      color: {{ s.hover_color }};
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .bc-{{ section.id }} a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+    .bc-{{ section.id }} [aria-current="page"] {
+      color: {{ s.current_color }};
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60ch;
+    }
+
+    @media (max-width: 749px) {
+      {%- unless s.show_on_mobile -%}
+        .bc-{{ section.id }} { display: none; }
+      {%- endunless -%}
+      .bc-{{ section.id }} .inner {
+        padding-top: {{ s.padding_top_mobile }}px;
+        padding-bottom: {{ s.padding_bottom_mobile }}px;
+      }
+      .bc-{{ section.id }} [aria-current="page"] { max-width: 70vw; }
+    }
+  </style>
+
+  <nav class="bc-{{ section.id }}" aria-label="Breadcrumb">
+    <div class="inner">
+      <ol class="list">
+        {%- for c in crumb_list -%}
+          {%- assign parts = c | split: '::' -%}
+          <li class="item">
+            {%- if forloop.last -%}
+              <span aria-current="page">{{ parts[0] | escape }}</span>
+            {%- elsif parts[1] != blank -%}
+              <a href="{{ parts[1] }}">{{ parts[0] | escape }}</a>
+            {%- else -%}
+              <span>{{ parts[0] | escape }}</span>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </nav>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {%- for c in crumb_list -%}
+          {%- assign parts = c | split: '::' -%}
+          {%- assign c_url = parts[1] | default: request.path -%}
+          {
+            "@type": "ListItem",
+            "position": {{ forloop.index }},
+            "name": {{ parts[0] | json }},
+            "item": {{ request.origin | append: c_url | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Breadcrumbs",
+  "tag": "section",
+  "class": "section-breadcrumbs",
+  "disabled_on": { "groups": ["*"] },
+  "settings": [
+    { "type": "paragraph", "content": "Add this section to any page template where you want breadcrumbs. It hides itself automatically on the home page." },
+
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "home_label", "label": "Home label", "default": "Home" },
+    { "type": "text", "id": "collections_label", "label": "All collections label", "default": "Collections" },
+    { "type": "text", "id": "search_label", "label": "Search label", "default": "Search" },
+    { "type": "text", "id": "cart_label", "label": "Cart label", "default": "Cart" },
+    {
+      "type": "select", "id": "separator", "label": "Separator",
+      "options": [
+        { "value": "/", "label": "/" },
+        { "value": "›", "label": "›" },
+        { "value": "|", "label": "|" }
+      ],
+      "default": "/"
+    },
+
+    { "type": "header", "content": "Style" },
+    { "type": "range", "id": "font_size", "label": "Font size (1440px design)", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Link text", "default": "#555555" },
+    { "type": "color", "id": "hover_color", "label": "Link hover", "default": "#000000" },
+    { "type": "color", "id": "current_color", "label": "Current page", "default": "#555555" },
+    { "type": "color", "id": "separator_color", "label": "Separator", "default": "#999999" },
+    { "type": "checkbox", "id": "show_on_mobile", "label": "Show on mobile", "default": true },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 26 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 16 }
+  ],
+  "presets": [
+    { "name": "Breadcrumbs" }
+  ]
+}
+{% endschema %}

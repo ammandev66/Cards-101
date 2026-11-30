@@ -1,0 +1,263 @@
+{%- comment -%}
+  Section: Your people. Your card shop.
+  File: sections/your-people.liquid
+{%- endcomment -%}
+
+{%- liquid
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = section.settings.padding_top
+  assign pb = section.settings.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+-%}
+
+<style>
+  .yp-{{ section.id }} {
+    background: {{ section.settings.bg_color }};
+    color: {{ section.settings.heading_color }};
+  }
+  .yp-{{ section.id }} * { box-sizing: border-box; }
+
+  .yp-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 4.44vw, 114px);
+  }
+
+  /* Left */
+  .yp-{{ section.id }} .intro {
+    width: clamp(360px, 38.89vw, 996px);
+    flex-shrink: 0;
+  }
+
+  .yp-{{ section.id }} .eyebrow {
+    color: {{ section.settings.heading_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.125em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(16px, 1.67vw, 43px);
+  }
+
+  .yp-{{ section.id }} .heading {
+    font-size: clamp(34px, 3.06vw, 78px);
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.023em;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 clamp(16px, 1.67vw, 43px);
+  }
+
+  .yp-{{ section.id }} .text {
+    font-size: clamp(15px, 1.11vw, 28px);
+    font-weight: 400;
+    line-height: 1.55;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 clamp(16px, 1.67vw, 43px);
+  }
+
+  .yp-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(14px, 1.39vw, 36px);
+    background: {{ section.settings.accent_color }};
+    color: {{ section.settings.btn_text }};
+    font-size: clamp(14px, 0.97vw, 25px);
+    font-weight: 700;
+    text-decoration: none;
+    padding: clamp(16px, 1.39vw, 36px) clamp(22px, 1.94vw, 50px);
+    transition: opacity .2s ease;
+  }
+  .yp-{{ section.id }} .btn:hover { opacity: .85; }
+  .yp-{{ section.id }} .btn:focus-visible { outline: 2px solid {{ section.settings.heading_color }}; outline-offset: 3px; }
+  .yp-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.25vw, 32px);
+    height: clamp(16px, 1.25vw, 32px);
+  }
+
+  /* Right card */
+  .yp-{{ section.id }} .loc-card {
+    width: clamp(360px, 38.89vw, 996px);
+    background: {{ section.settings.card_bg }};
+    padding: clamp(24px, 2.78vw, 71px);
+  }
+
+  .yp-{{ section.id }} .card-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.39vw, 36px);
+    padding-bottom: clamp(18px, 1.67vw, 43px);
+    border-bottom: 1px solid {{ section.settings.divider_color }};
+    margin-bottom: clamp(18px, 1.67vw, 43px);
+  }
+  .yp-{{ section.id }} .pin {
+    width: clamp(26px, 3.06vw, 78px);
+    height: clamp(26px, 3.06vw, 78px);
+    flex-shrink: 0;
+    color: {{ section.settings.accent_color }};
+  }
+
+  .yp-{{ section.id }} .city {
+    font-size: clamp(24px, 2.22vw, 57px);
+    font-weight: 200;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+    margin: 0;
+  }
+
+  .yp-{{ section.id }} .address {
+    font-size: clamp(20px, 1.67vw, 43px);
+    line-height: 1.3;
+    font-weight: 700;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 clamp(18px, 1.67vw, 43px);
+  }
+
+  .yp-{{ section.id }} .note {
+    font-size: clamp(12px, 0.83vw, 21px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 clamp(18px, 1.67vw, 43px);
+  }
+
+  .yp-{{ section.id }} .directions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: {{ section.settings.heading_color }};
+    font-size: clamp(12px, 0.83vw, 21px);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .yp-{{ section.id }} .directions svg {
+    width: clamp(16px, 1.11vw, 28px);
+    height: clamp(16px, 1.11vw, 28px);
+    color: {{ section.settings.accent_color }};
+    transition: transform .2s ease;
+  }
+  .yp-{{ section.id }} .directions:hover svg { transform: translate(2px, -2px); }
+  .yp-{{ section.id }} .directions:focus-visible { outline: 2px solid {{ section.settings.accent_color }}; outline-offset: 3px; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .yp-{{ section.id }} .inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .yp-{{ section.id }} .intro,
+    .yp-{{ section.id }} .loc-card { width: 100%; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .yp-{{ section.id }} .inner {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      gap: 40px;
+    }
+    .yp-{{ section.id }} .text { margin-bottom: 32px; }
+    .yp-{{ section.id }} .btn { width: 100%; justify-content: space-between; }
+  }
+</style>
+
+<div class="yp-{{ section.id }}">
+  <div class="inner">
+
+    <div class="intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="heading">{{ section.settings.heading | newline_to_br }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <p class="text">{{ section.settings.text | newline_to_br }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.btn_label != blank -%}
+        <a class="btn" {% if section.settings.btn_link != blank %}href="{{ section.settings.btn_link }}"{% endif %}>
+          {{ section.settings.btn_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="loc-card">
+      <div class="card-head">
+        <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <h3 class="city">{{ section.settings.city }}</h3>
+      </div>
+
+      <p class="address">{{ section.settings.address | newline_to_br }}</p>
+      <p class="note">{{ section.settings.note }}</p>
+
+      {%- if section.settings.directions_label != blank -%}
+        <a class="directions" {% if section.settings.directions_link != blank %}href="{{ section.settings.directions_link }}" target="_blank" rel="noopener"{% endif %}>
+          {{ section.settings.directions_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Your people",
+  "tag": "section",
+  "class": "section-your-people",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "06 / Online is just the start" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Your people.\nYour card shop." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Trade nights. Release-day excitement.\nCome for the cards. Stay for the conversations."
+},
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Visit the shop" },
+    { "type": "url", "id": "btn_link", "label": "Button link" },
+
+    { "type": "header", "content": "Location card" },
+    { "type": "text", "id": "city", "label": "City", "default": "Canton, GA" },
+    { "type": "textarea", "id": "address", "label": "Address", "default": "6109 Hickory Flat Hwy\nCanton, Georgia" },
+    { "type": "text", "id": "note", "label": "Note", "default": "Sports cards + TCG. Beginners always welcome." },
+    { "type": "text", "id": "directions_label", "label": "Directions label", "default": "Get directions" },
+    { "type": "url", "id": "directions_link", "label": "Directions link" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#141414" },
+    { "type": "color", "id": "heading_color", "label": "Heading / title", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#a8a8a8" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#ff0000" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#000000" },
+    { "type": "color", "id": "divider_color", "label": "Card divider", "default": "#3a3a3a" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 48 }
+  ],
+  "presets": [
+    { "name": "Your people" }
+  ]
+}
+{% endschema %}

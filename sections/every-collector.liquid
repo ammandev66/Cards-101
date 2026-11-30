@@ -1,0 +1,390 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign cols = section.blocks.size | at_most: 4 | at_least: 1
+-%}
+
+<style>
+  .ec-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .ec-{{ section.id }} * { box-sizing: border-box; }
+
+  .ec-{{ section.id }} .inner {
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .ec-{{ section.id }} .eyebrow {
+    color: {{ s.accent_color }};
+    font-size: clamp(11px, 0.83vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 clamp(12px, 1.1vw, 28px);
+  }
+
+  .ec-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(32px, 3.19vw, 82px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .ec-{{ section.id }} .text {
+    font-size: clamp(15px, 1.11vw, 28px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+    margin: clamp(10px, 0.97vw, 25px) 0 0;
+  }
+
+  /* Cards */
+  .ec-{{ section.id }} .cards {
+    list-style: none;
+    margin: clamp(28px, 2.85vw, 73px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat({{ cols }}, minmax(0, 1fr));
+    gap: clamp(12px, 1.18vw, 30px);
+  }
+
+  .ec-{{ section.id }} .ec-card {
+    padding: clamp(20px, 1.53vw, 39px) clamp(20px, 1.53vw, 39px) clamp(24px, 1.94vw, 50px);
+    background: {{ s.card_bg }};
+  }
+
+  .ec-{{ section.id }} .card-icon {
+    display: block;
+    width: clamp(28px, 2.15vw, 55px);
+    height: clamp(28px, 2.15vw, 55px);
+    color: {{ s.icon_color }};
+    margin-bottom: clamp(18px, 1.67vw, 43px);
+  }
+  .ec-{{ section.id }} .card-icon svg,
+  .ec-{{ section.id }} .card-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ec-{{ section.id }} .card-title {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(19px, 1.53vw, 39px);
+    line-height: 1.2;
+    font-weight: 700;
+    color: {{ s.heading_color }};
+    margin: 0 0 clamp(10px, 1.04vw, 27px);
+  }
+
+  .ec-{{ section.id }} .card-text {
+    font-size: clamp(14px, 1.04vw, 27px);
+    line-height: 1.55;
+    color: {{ s.text_color }};
+    margin: 0;
+  }
+
+  /* Buttons */
+  .ec-{{ section.id }} .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(12px, 1.18vw, 30px);
+    margin-top: clamp(24px, 2.43vw, 62px);
+  }
+  .ec-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 4.2vw, 108px);
+    min-height: clamp(48px, 3.4vw, 87px);
+    padding: 0 clamp(16px, 1.39vw, 36px);
+    font-size: clamp(14px, 1.04vw, 27px);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .ec-{{ section.id }} .btn svg {
+    width: clamp(16px, 1.1vw, 28px);
+    height: clamp(16px, 1.1vw, 28px);
+    flex-shrink: 0;
+    transition: translate .25s ease;
+  }
+  .ec-{{ section.id }} .btn:hover svg { translate: 4px 0; }
+  .ec-{{ section.id }} .btn:focus-visible { outline: 2px solid {{ s.accent_color }}; outline-offset: 3px; }
+  .ec-{{ section.id }} .btn-1 { background: {{ s.btn_bg }}; color: {{ s.btn_text }}; }
+  .ec-{{ section.id }} .btn-1:hover { background: {{ s.accent_color }}; }
+  .ec-{{ section.id }} .btn-2 { background: {{ s.btn2_bg }}; color: {{ s.btn2_text }}; }
+  .ec-{{ section.id }} .btn-2:hover { background: {{ s.btn_bg }}; color: {{ s.btn_text }}; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .ec-{{ section.id }} .cards { grid-template-columns: repeat({{ cols | at_most: 2 }}, minmax(0, 1fr)); }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .ec-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .ec-{{ section.id }} .cards { grid-template-columns: 1fr; }
+    .ec-{{ section.id }} .actions { flex-direction: column; }
+    .ec-{{ section.id }} .btn { width: 100%; }
+  }
+</style>
+
+<div class="ec-{{ section.id }}">
+  <div class="inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="eyebrow">{{ s.eyebrow }}</p>
+    {%- endif -%}
+
+    {%- if s.heading != blank -%}
+      <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+    {%- endif -%}
+
+    {%- if s.text != blank -%}
+      <p class="text">{{ s.text | newline_to_br }}</p>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="cards" role="list">
+        {%- for block in section.blocks -%}
+          <li class="ec-card" {{ block.shopify_attributes }}>
+            <span class="card-icon">
+              {%- if block.settings.custom_icon != blank -%}
+                {{ block.settings.custom_icon | image_url: width: 120 | image_tag: alt: '', loading: 'lazy' }}
+              {%- else -%}
+                {% render 'hobby-icon', icon: block.settings.icon %}
+              {%- endif -%}
+            </span>
+            {%- if block.settings.title != blank -%}
+              <h3 class="card-title">{{ block.settings.title }}</h3>
+            {%- endif -%}
+            {%- if block.settings.description != blank -%}
+              <p class="card-text">{{ block.settings.description }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if s.btn_label != blank or s.btn2_label != blank -%}
+      <div class="actions">
+        {%- if s.btn_label != blank -%}
+          <a
+            class="btn btn-1"
+            {% if s.btn_link != blank %}
+              href="{{ s.btn_link }}"
+            {% endif %}
+          >
+            {{ s.btn_label }}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+        {%- endif -%}
+        {%- if s.btn2_label != blank -%}
+          <a
+            class="btn btn-2"
+            {% if s.btn2_link != blank %}
+              href="{{ s.btn2_link }}"
+            {% endif %}
+          >
+            {{ s.btn2_label }}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Every collector",
+  "tag": "section",
+  "class": "section-every-collector",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The 101" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Every collector starts somewhere." },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Your first pack, your next grail, or a fresh start. A little know-how makes the hobby more fun."
+    },
+
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "btn_label", "label": "First button label", "default": "Explore collector FAQs" },
+    { "type": "url", "id": "btn_link", "label": "First button link" },
+    { "type": "text", "id": "btn2_label", "label": "Second button label", "default": "Meet your hometown shop" },
+    { "type": "url", "id": "btn2_link", "label": "Second button link" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#f4f4f2" },
+    { "type": "color", "id": "heading_color", "label": "Headings", "default": "#111111" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#6b6b6b" },
+    { "type": "color", "id": "accent_color", "label": "Eyebrow and hover (red)", "default": "#fb0101" },
+    { "type": "color", "id": "icon_color", "label": "Icons", "default": "#fb0101" },
+    { "type": "color", "id": "btn_bg", "label": "First button background", "default": "#000000" },
+    { "type": "color", "id": "btn_text", "label": "First button text", "default": "#ffffff" },
+    { "type": "color", "id": "btn2_bg", "label": "Second button background", "default": "#f4f4f2" },
+    { "type": "color", "id": "btn2_text", "label": "Second button text", "default": "#000000" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 240,
+      "step": 8,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 240,
+      "step": 8,
+      "unit": "px",
+      "default": 72
+    },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Card",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "guide", "label": "Guide" },
+            { "value": "format", "label": "Formats" },
+            { "value": "protect", "label": "Protected card" },
+            { "value": "cards", "label": "Cards" },
+            { "value": "calendar", "label": "Calendar" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "star", "label": "Star" },
+            { "value": "check", "label": "Check" },
+            { "value": "shop", "label": "Shop" },
+            { "value": "pin", "label": "Location pin" }
+          ],
+          "default": "guide"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom icon",
+          "info": "Optional. Replaces the icon above."
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Find your thing" },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Text",
+          "default": "A favorite team, a player, or a whole new Pokémon & TCG world. Start with what you love."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Every collector",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "icon": "guide",
+            "title": "Find your thing",
+            "description": "A favorite team, a player, or a whole new Pokémon & TCG world. Start with what you love."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "format",
+            "title": "Choose your format",
+            "description": "Explore sports cards, Pokémon cards, sealed packs, and hobby boxes. Find the collectibles that fit your interests."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "protect",
+            "title": "Protect your cards",
+            "description": "Sleeves, top loaders, and the right storage help keep your favorites ready for their next chapter."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

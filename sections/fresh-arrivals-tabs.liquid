@@ -1,0 +1,1292 @@
+{%- liquid
+  assign s = section.settings
+
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.6
+  assign pb_vw = pb | divided_by: 25.6
+
+  assign badge_parts = s.badge_metafield | split: '.'
+  assign label_parts = s.label_metafield | split: '.'
+-%}
+
+{% render 'fly-to-cart-styles' %}
+
+<div
+  class="fotb"
+  style="
+    --fotb-bg: {{ s.bg_color }};
+    --fotb-heading: {{ s.heading_color }};
+    --fotb-text: {{ s.text_color }};
+    --fotb-muted: {{ s.muted_color }};
+    --fotb-accent: {{ s.accent_color }};
+    --fotb-tab-bg: {{ s.tab_bg }};
+    --fotb-cols: {{ s.columns }};
+    --fotb-speed: {{ s.hover_speed }}s;
+    --fotb-pt: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+    --fotb-pb: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+    --fotb-pt-m: {{ s.padding_top_mobile }}px;
+    --fotb-pb-m: {{ s.padding_bottom_mobile }}px;
+  "
+>
+  <div class="fotb__inner">
+
+    <header class="fotb__head">
+      <div class="fotb__intro">
+        {%- if s.eyebrow != blank -%}
+          <p class="fotb__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="fotb__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.subtext != blank -%}
+          <p class="fotb__subtext">{{ s.subtext }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if s.link_label != blank -%}
+        <a class="fotb__link" {% if s.link_url != blank %}href="{{ s.link_url }}"{% endif %}>
+          {{ s.link_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      {%- endif -%}
+    </header>
+
+    <fotb-tabs class="fotb__tabs-wrap">
+      {%- if section.blocks.size > 0 -%}
+        <div class="fotb__tablist" role="tablist">
+          {%- for block in section.blocks -%}
+            <button
+              type="button"
+              class="fotb__tab"
+              role="tab"
+              id="fotb-tab-{{ block.id }}"
+              aria-controls="fotb-panel-{{ block.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.title | default: block.settings.collection.title }}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- assign tab_collection = block.settings.collection -%}
+          {%- assign tab_is_first = forloop.first -%}
+
+          <div
+            class="fotb__panel"
+            role="tabpanel"
+            id="fotb-panel-{{ block.id }}"
+            aria-labelledby="fotb-tab-{{ block.id }}"
+            {% unless forloop.first %}hidden{% endunless %}
+          >
+            {%- if tab_collection != blank and tab_collection.products_count > 0 -%}
+              <div class="fotb__grid">
+                {%- assign shown_count = 0 -%}
+          {%- for product in tab_collection.products -%}
+            {%- unless product.available -%}{%- continue -%}{%- endunless -%}
+            {%- if shown_count >= s.products_per_tab -%}{%- break -%}{%- endif -%}
+            {%- assign shown_count = shown_count | plus: 1 -%}
+            {%- liquid
+              assign variant = product.selected_or_first_available_variant
+
+                    # Quick add mode:
+                    # single = one variant, adds straight to cart
+                    # pick   = several variants, the plus button opens a small variant chooser
+                    # link   = a selling plan is required, so the plus button opens the product page
+                    assign add_mode = 'pick'
+                    if product.variants_count == 1
+                      assign add_mode = 'single'
+                    endif
+                    if product.requires_selling_plan
+                      assign add_mode = 'link'
+                    endif
+
+                    # "New" badge from metafield
+                    assign badge_text = ''
+                    if badge_parts.size == 2
+                      assign badge_mf = product.metafields[badge_parts[0]][badge_parts[1]]
+                      if badge_mf != blank
+                        if badge_mf.type == 'boolean'
+                          if badge_mf.value == true
+                            assign badge_text = s.badge_default_text
+                          endif
+                        else
+                          assign badge_text = badge_mf.value
+                        endif
+                      endif
+                    endif
+
+                    # Small label above the title (metafield, falls back to product type)
+                    assign card_label = ''
+                    if label_parts.size == 2
+                      assign label_mf = product.metafields[label_parts[0]][label_parts[1]]
+                      if label_mf != blank
+                        assign card_label = label_mf.value
+                      endif
+                    endif
+                    if card_label == blank
+                      assign card_label = product.type
+                    endif
+
+                    assign eager = false
+                    if tab_is_first and forloop.index <= 4
+                      assign eager = true
+                    endif
+                  -%}
+
+                  <article class="fotb-card">
+                    <div class="fotb-card__media">
+                      <a class="fotb-card__imglink" href="{{ product.url }}" aria-label="{{ product.title | escape }}" tabindex="-1">
+             {%- liquid
+  assign card_alt = product.featured_image.alt | default: product.title | split: '#' | first | strip
+  assign card_alt = card_alt | default: product.title | default: 'Product image'
+-%}
+
+{%- if product.featured_image != blank -%}
+  {{
+    product.featured_image
+    | image_url: width: 800
+    | image_tag:
+      class: 'fotb-card__img',
+      widths: '300, 450, 600, 800',
+      sizes: '(min-width: 1100px) 25vw, (min-width: 750px) 45vw, 78vw',
+      alt: card_alt,
+      loading: eager | ternary: 'eager', 'lazy'
+  }}
+{%- else -%}
+  <img
+    src="https://cdn.shopify.com/s/files/1/0844/4864/1279/files/images_7cf69e2a-8b46-47ef-b5c5-e5f74de52e1c.jpg?v=1794939355"
+    style="object-fit:contain"
+    alt="{{ card_alt | escape }}"
+    loading="{% if eager %}eager{% else %}lazy{% endif %}"
+  >
+{%- endif -%}
+                      </a>
+
+                      {%- if badge_text != blank -%}
+                        <span class="fotb-card__badge">{{ badge_text }}</span>
+                      {%- endif -%}
+
+                      <wishlist-button
+                        class="fotb-card__wish"
+                        data-product-id="{{ product.id }}"
+                        data-product-handle="{{ product.handle }}"
+                      >
+                        <button
+                          type="button"
+                          class="fotb-wish-btn"
+                          aria-pressed="false"
+                          aria-label="Add {{ product.title | escape }} to wishlist"
+                          data-label-add="Add {{ product.title | escape }} to wishlist"
+                          data-label-remove="Remove {{ product.title | escape }} from wishlist"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.4-9.2C1.3 8.1 3 4.8 6.2 4.5c1.9-.2 3.7.8 4.8 2.4l1 1.4 1-1.4c1.1-1.6 2.9-2.6 4.8-2.4 3.2.3 4.9 3.6 3.6 6.8-1.9 4.6-9.4 9.2-9.4 9.2z"/></svg>
+                        </button>
+                      </wishlist-button>
+                    </div>
+
+                    <div class="fotb-card__body">
+                      {%- if card_label != blank -%}
+                        <p class="fotb-card__label">{{ card_label }}</p>
+                      {%- endif -%}
+
+                      <h3 class="fotb-card__title">
+                        <a href="{{ product.url }}">{{ product.title }}</a>
+                      </h3>
+
+                      <div class="fotb-card__foot">
+                        <p class="fotb-card__price">
+                          {%- if product.price_varies -%}<span class="fotb-card__from">From</span>{%- endif -%}
+                          <span>{{ variant.price | money }}</span>
+                          {%- if variant.compare_at_price > variant.price -%}
+                            <s class="fotb-card__compare">{{ variant.compare_at_price | money }}</s>
+                          {%- endif -%}
+                        </p>
+
+                        {%- if add_mode == 'single' -%}
+                          {%- liquid
+                            assign form_id = 'FOTB-Form-' | append: block.id | append: '-' | append: product.id
+                            assign media = variant.featured_media.preview_image | image_url: width: 100
+                            if variant.featured_media.preview_image == blank
+                              assign media = product.featured_media.preview_image | image_url: width: 100
+                            endif
+                          -%}
+
+                          <product-form-component
+                            class="fotb-card__form"
+                            data-section-id="{{ section.id }}"
+                            data-product-id="{{ product.id }}"
+                            on:submit="/handleSubmit"
+                          >
+                            <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+
+                            {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                              <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %}>
+                              <input type="hidden" name="quantity" value="{% if variant.quantity_rule.min %}{{ variant.quantity_rule.min }}{% else %}1{% endif %}">
+
+                              <add-to-cart-component
+                                ref="addToCartButtonContainer"
+                                data-product-variant-media="{{ media }}"
+                                data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
+                              >
+                                <button
+                                  type="submit"
+                                  name="add"
+                                  ref="addToCartButton"
+                                  on:click="/handleClick"
+                                  class="fotb-card__add"
+                                  aria-label="{{ 'actions.add_to_cart' | t }}: {{ product.title | escape }}"
+                                  {% unless variant.available %}disabled{% endunless %}
+                                >
+                                  <svg class="fotb-card__add-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                  <svg class="fotb-card__add-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                </button>
+                              </add-to-cart-component>
+                            {%- endform -%}
+                          </product-form-component>
+
+                        {%- elsif add_mode == 'pick' -%}
+                          {%- liquid
+                            assign form_id = 'FOTB-Form-' | append: block.id | append: '-' | append: product.id
+                            assign panel_id = 'FOTBPick-' | append: block.id | append: '-' | append: product.id
+                            assign pick_variant = product.first_available_variant | default: variant
+                            assign media = pick_variant.featured_media.preview_image | image_url: width: 100
+                            if pick_variant.featured_media.preview_image == blank
+                              assign media = product.featured_media.preview_image | image_url: width: 100
+                            endif
+                          -%}
+
+                          <fotb-variant-pick class="fotb-card__pick">
+                            <button
+                              type="button"
+                              class="fotb-card__add"
+                              data-fotb-pick-open
+                              aria-expanded="false"
+                              aria-controls="{{ panel_id }}"
+                              aria-label="{% if product.available %}{{ 'actions.choose' | t }}{% else %}{{ 'content.product_badge_sold_out' | t }}{% endif %}: {{ product.title | escape }}"
+                              {% unless product.available %}disabled{% endunless %}
+                            >
+                              <svg class="fotb-card__add-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                              <svg class="fotb-card__add-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            </button>
+
+                            <product-form-component
+                              class="fotb-card__form"
+                              data-section-id="{{ section.id }}"
+                              data-product-id="{{ product.id }}"
+                              on:submit="/handleSubmit"
+                            >
+                              <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+
+                              {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                                <input type="hidden" name="id" ref="variantId" value="{{ pick_variant.id }}" {% unless pick_variant.available %}disabled{% endunless %}>
+                                <input type="hidden" name="quantity" value="1">
+
+                                <add-to-cart-component
+                                  ref="addToCartButtonContainer"
+                                  data-product-variant-media="{{ media }}"
+                                  data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
+                                >
+                                  {%- comment -%} Real submit button, clicked by the chooser. Sits under the plus so the fly-to-cart animation starts there. {%- endcomment -%}
+                                  <button
+                                    type="submit"
+                                    name="add"
+                                    ref="addToCartButton"
+                                    on:click="/handleClick"
+                                    class="fotb-card__pick-submit"
+                                    tabindex="-1"
+                                    aria-hidden="true"
+                                    {% unless product.available %}disabled{% endunless %}
+                                  >
+                                    {{ 'actions.add_to_cart' | t }}
+                                  </button>
+                                </add-to-cart-component>
+                              {%- endform -%}
+                            </product-form-component>
+
+                            <div
+                              class="fotb-card__pick-panel"
+                              id="{{ panel_id }}"
+                              role="dialog"
+                              aria-label="Choose an option"
+                              hidden
+                            >
+                              <div class="fotb-card__pick-head">
+                                <p class="fotb-card__pick-title">Choose an option</p>
+                                <button type="button" class="fotb-card__pick-close" data-fotb-pick-close aria-label="{{ 'actions.close' | t }}">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                </button>
+                              </div>
+                              <ul class="fotb-card__pick-list" role="list">
+                                {%- for v in product.variants -%}
+                                  {%- liquid
+                                    assign v_media = v.featured_media.preview_image | image_url: width: 100
+                                    if v.featured_media.preview_image == blank
+                                      assign v_media = media
+                                    endif
+                                  -%}
+                                  <li>
+                                    <button
+                                      type="button"
+                                      class="fotb-card__pick-option"
+                                      data-variant-id="{{ v.id }}"
+                                      data-media="{{ v_media }}"
+                                      {% unless v.available %}disabled{% endunless %}
+                                    >
+                                      <span class="fotb-card__pick-name">{{ v.title }}</span>
+                                      <span class="fotb-card__pick-price">
+                                        {%- if v.available -%}
+                                          {{ v.price | money }}
+                                        {%- else -%}
+                                          {{ 'content.product_badge_sold_out' | t }}
+                                        {%- endif -%}
+                                      </span>
+                                    </button>
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            </div>
+                          </fotb-variant-pick>
+
+                        {%- else -%}
+                          {%- comment -%} Selling plan required: go to product page to choose {%- endcomment -%}
+                          <a class="fotb-card__add" href="{{ product.url }}" aria-label="{{ 'actions.choose' | t }}: {{ product.title | escape }}">
+                            <svg class="fotb-card__add-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                          </a>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </article>
+                {%- endfor -%}
+              </div>
+            {%- elsif request.design_mode -%}
+              <p class="fotb__empty">Select collection or product for this tab.</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      {%- elsif request.design_mode -%}
+        <p class="fotb__empty">Add tab blocks, then enter the tab text and select a collection for each block.</p>
+      {%- endif -%}
+    </fotb-tabs>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  @property --fotb-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .fotb {
+    background: var(--fotb-bg);
+    color: var(--fotb-heading);
+  }
+  .fotb * { box-sizing: border-box; }
+
+  .fotb__inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: var(--fotb-pt);
+    padding-bottom: var(--fotb-pb);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  /* Header */
+  .fotb__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(24px, 1.875vw, 48px);
+  }
+  .fotb__eyebrow {
+    margin: 0 0 clamp(12px, 0.9375vw, 24px);
+    font-size: clamp(11px, 0.781vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fotb-accent);
+  }
+  .fotb__heading {
+    margin: 0 0 clamp(10px, 0.78vw, 20px);
+    font-size: clamp(32px, 3.125vw, 80px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--fotb-heading);
+  }
+  .fotb__subtext {
+    margin: 0;
+    font-size: clamp(15px, 1.094vw, 28px);
+    line-height: 1.5;
+    color: var(--fotb-text);
+  }
+  .section-fresh-arrivals .fotb__link{
+    border: none;
+  }
+  .fotb__link {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(8px, 0.625vw, 16px);
+    flex-shrink: 0;
+    font-size: clamp(14px, 0.9375vw, 24px);
+    font-weight: 700;
+    color: var(--fotb-heading);
+    text-decoration: none;
+    padding-bottom: clamp(4px, 0.3vw, 8px);
+  }
+  .fotb__link svg {
+    width: clamp(18px, 1.094vw, 28px);
+    height: clamp(18px, 1.094vw, 28px);
+    transition: translate 0.25s ease;
+  }
+  .fotb__link:hover svg { translate: 4px 0; }
+
+  /* Tabs */
+  .fotb__tablist {
+    display: flex;
+    gap: clamp(8px, 0.625vw, 16px);
+    margin-bottom: clamp(24px, 1.875vw, 48px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .fotb__tablist::-webkit-scrollbar { display: none; }
+
+  .fotb__tab {
+    flex-shrink: 0;
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: clamp(13px, 0.9375vw, 24px);
+    font-weight: 700;
+    line-height: 1;
+    padding: clamp(14px, 0.9375vw, 24px) clamp(18px, 1.406vw, 36px);
+    background: var(--fotb-tab-bg);
+    color: var(--fotb-heading);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .fotb__tab:hover { background: var(--fotb-muted); }
+  .fotb__tab[aria-selected='true'] {
+    background: var(--fotb-heading);
+    color: var(--fotb-bg);
+  }
+  .fotb__tab:focus-visible {
+    outline: 2px solid var(--fotb-accent);
+    outline-offset: 2px;
+  }
+
+  .fotb__panel[hidden] { display: none; }
+  .fotb__empty { margin: 0; padding: 24px 0; color: var(--fotb-text); }
+
+  /* Grid */
+  .fotb__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--fotb-cols), minmax(0, 1fr));
+    gap: clamp(16px, 1.667vw, 42px);
+    align-items: stretch;
+  }
+
+  /* Card */
+  .fotb-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--fotb-bg);
+    border: 1px solid color-mix(in srgb, var(--fotb-muted) 45%, transparent);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  }
+
+  /* Red moving border (hover) */
+  .fotb-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background:
+      conic-gradient(from var(--fotb-angle), transparent 0 55%, var(--fotb-accent) 100%),
+      linear-gradient(color-mix(in srgb, var(--fotb-accent) 25%, transparent), color-mix(in srgb, var(--fotb-accent) 25%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  @keyframes fotb-spin {
+    to { --fotb-angle: 360deg; }
+  }
+
+  @media (hover: hover) {
+    .fotb-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.28);
+    }
+    .fotb-card:hover::before {
+      opacity: 1;
+      animation: fotb-spin var(--fotb-speed) linear infinite;
+    }
+  }
+  .fotb-card:has(:focus-visible)::before {
+    opacity: 1;
+    animation: fotb-spin var(--fotb-speed) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fotb-card,
+    .fotb-card:hover { transform: none; }
+    .fotb-card:hover::before,
+    .fotb-card:has(:focus-visible)::before { animation: none; }
+  }
+
+  .fotb-card__media {
+    position: relative;
+    aspect-ratio: 1.16;
+    background: var(--fotb-bg);
+  }
+  .fotb-card__imglink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: clamp(40px,3vw,76px) clamp(18px,2vw,50px) clamp(12px,1vw,26px);
+  }
+  .fotb-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale .5s cubic-bezier(.22, 1, .36, 1);
+    aspect-ratio: 1;
+    object-position: top;
+  }
+  @media (hover: hover) {
+    .fotb-card:hover .fotb-card__img { scale: 1.04; }
+  }
+
+  .fotb-card__badge {
+    position: absolute;
+    z-index: 2;
+    top: clamp(12px, 1.11vw, 28px);
+    left: clamp(12px, 1.11vw, 28px);
+    background: #fb0101;
+    color: #fff;
+    font-size: clamp(10px, 0.703vw, 18px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: clamp(8px, 0.65vw, 17px) clamp(10px, 0.9vw, 23px);
+  }
+
+  .fotb-card__wish {
+    position: absolute;
+    z-index: 4;
+    top: clamp(8px, 0.8vw, 20px);
+    right: clamp(8px, 0.8vw, 20px);
+    display: block;
+  }
+  .fotb-wish-btn {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: clamp(34px, 1.9vw, 48px);
+    height: clamp(34px, 1.9vw, 48px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fotb-heading);
+    cursor: pointer;
+    transition: color 0.2s ease, scale 0.2s ease;
+  }
+  .fotb-wish-btn svg {
+    width: clamp(18px, 1.17vw, 30px);
+    height: clamp(18px, 1.17vw, 30px);
+    transition: fill 0.2s ease;
+  }
+  .fotb-wish-btn:hover { scale: 1.12; color: var(--fotb-accent); }
+  .fotb-wish-btn[aria-pressed='true'] { color: var(--fotb-accent); }
+  .fotb-wish-btn[aria-pressed='true'] svg { fill: currentColor; }
+  .fotb-wish-btn:focus-visible { outline: 2px solid var(--fotb-accent); outline-offset: 2px; }
+
+  .fotb-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(16px, 1.406vw, 36px);
+  }
+  .fotb-card__label {
+    margin: 0 0 clamp(10px, 0.9vw, 22px);
+    font-size: clamp(10px, 0.703vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fotb-text);
+  }
+  .fotb-card__title {
+    margin: 0 0 clamp(14px, 1.2vw, 30px);
+    font-size: clamp(15px, 1.094vw, 28px);
+    line-height: 1.5;
+    font-weight: 700;
+    min-height: 3em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .fotb-card__title a { color: var(--fotb-heading); text-decoration: none; }
+  .fotb-card__title a::after { content: none; }
+
+  .fotb-card__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+  }
+  .fotb-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 0;
+    font-size: clamp(20px, 1.64vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--fotb-heading);
+  }
+  .fotb-card__from {
+    font-size: 0.5em;
+    font-weight: 600;
+    color: var(--fotb-text);
+  }
+  .fotb-card__compare {
+    font-size: 0.55em;
+    font-weight: 500;
+    color: var(--fotb-text);
+  }
+
+  .fotb-card__form form { margin: 0; }
+  .fotb-card__add {
+    appearance: none;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: clamp(36px, 2.5vw, 64px);
+    height: clamp(36px, 2.5vw, 64px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--fotb-accent);
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s ease, scale 0.2s ease;
+  }
+  .fotb-card__add svg {
+    grid-area: 1 / 1;
+    width: 48%;
+    height: 48%;
+    transition: opacity 0.2s ease, scale 0.2s ease;
+  }
+  .fotb-card__add-check { opacity: 0; scale: 0.5; }
+  .fotb-card__add:hover { opacity: 0.88; }
+  .fotb-card__add:active { scale: 0.94; }
+  .fotb-card__add:disabled { opacity: 0.35; cursor: not-allowed; }
+  .fotb-card__add:focus-visible { outline: 2px solid var(--fotb-heading); outline-offset: 2px; }
+
+  /* "Added" feedback (Horizon sets data-added on the button) */
+  .fotb-card__add[data-added='true'] { animation: fotb-pop 0.6s ease; }
+  .fotb-card__add[data-added='true'] .fotb-card__add-plus { opacity: 0; scale: 0.5; }
+  .fotb-card__add[data-added='true'] .fotb-card__add-check { opacity: 1; scale: 1; }
+  @keyframes fotb-pop {
+    0% { scale: 1; }
+    35% { scale: 1.14; }
+    100% { scale: 1; }
+  }
+
+  /* ===== Variant chooser (products with several variants) ===== */
+  .fotb-card__pick {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+  }
+  .fotb-card__pick .fotb-card__form {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .fotb-card__pick-submit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Added feedback for the chooser: the real submit button gets data-added, so style the visible plus from it */
+  .fotb-card__pick:has(.fotb-card__pick-submit[data-added='true']) .fotb-card__add { animation: fotb-pop 0.6s ease; }
+  .fotb-card__pick:has(.fotb-card__pick-submit[data-added='true']) .fotb-card__add-plus { opacity: 0; scale: 0.5; }
+  .fotb-card__pick:has(.fotb-card__pick-submit[data-added='true']) .fotb-card__add-check { opacity: 1; scale: 1; }
+
+  .fotb-card__pick-panel {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    bottom: calc(100% + 8px);
+    width: clamp(240px, 17vw, 420px);
+    max-height: 320px;
+    display: flex;
+    flex-direction: column;
+    background: var(--fotb-bg);
+    border: 1px solid color-mix(in srgb, var(--fotb-muted) 45%, transparent);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.3);
+  }
+  .fotb-card__pick-panel[hidden] { display: none; }
+  /* Lift the open card above its neighbours so the panel is not covered */
+  .fotb-card:has(.fotb-card__pick-panel:not([hidden])) { z-index: 5; }
+
+  .fotb-card__pick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 8px 10px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--fotb-muted) 45%, transparent);
+  }
+  .fotb-card__pick-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fotb-heading);
+  }
+  .fotb-card__pick-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fotb-heading);
+    cursor: pointer;
+  }
+  .fotb-card__pick-close svg { width: 18px; height: 18px; }
+  .fotb-card__pick-close:focus-visible { outline: 2px solid var(--fotb-accent); outline-offset: -2px; }
+
+  .fotb-card__pick-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    overflow-y: auto;
+  }
+  .fotb-card__pick-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: var(--fotb-heading);
+    cursor: pointer;
+  }
+  .fotb-card__pick-option:hover:not(:disabled),
+  .fotb-card__pick-option:focus-visible {
+    background: var(--fotb-tab-bg);
+    outline: none;
+  }
+  .fotb-card__pick-option:disabled { opacity: 0.4; cursor: not-allowed; }
+  .fotb-card__pick-name { font-weight: 600; }
+  .fotb-card__pick-price { flex-shrink: 0; font-weight: 800; }
+
+  /* Tablet: 2 columns */
+  @media (max-width: 1099px) {
+    .fotb__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Mobile: swipeable row */
+  @media (max-width: 749px) {
+    .fotb__inner {
+      padding-top: var(--fotb-pt-m);
+      padding-bottom: var(--fotb-pb-m);
+    }
+    .fotb__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .fotb__tablist {
+      margin-left: -20px;
+      margin-right: -20px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .fotb__grid {
+      display: flex;
+      gap: 16px;
+      margin-left: -20px;
+      margin-right: -20px;
+      padding: 4px 20px 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 20px;
+      scrollbar-width: none;
+    }
+    .fotb__grid::-webkit-scrollbar { display: none; }
+    .fotb-card {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+    }
+
+    /* The swipe row clips overflow, so the chooser becomes a bottom sheet */
+    .fotb-card__pick-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: 60vh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      border-width: 1px 0 0;
+      box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.35);
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    /* ---------- Tabs ---------- */
+    if (!customElements.get('fotb-tabs')) {
+      class FotbTabs extends HTMLElement {
+        connectedCallback() {
+          this.addEventListener('click', this.#onClick);
+          this.addEventListener('keydown', this.#onKeydown);
+          // Theme editor: open the tab when its block is selected
+          this.addEventListener('shopify:block:select', this.#onBlockSelect);
+        }
+
+        disconnectedCallback() {
+          this.removeEventListener('click', this.#onClick);
+          this.removeEventListener('keydown', this.#onKeydown);
+          this.removeEventListener('shopify:block:select', this.#onBlockSelect);
+        }
+
+        get tabs() {
+          return Array.from(this.querySelectorAll('[role="tab"]'));
+        }
+
+        #onClick = (event) => {
+          const tab = event.target.closest('[role="tab"]');
+          if (tab && this.contains(tab)) this.activate(tab);
+        };
+
+        #onBlockSelect = (event) => {
+          const tab = event.target.closest('[role="tab"]');
+          if (tab) this.activate(tab, false);
+        };
+
+        #onKeydown = (event) => {
+          const current = event.target.closest('[role="tab"]');
+          if (!current) return;
+
+          const tabs = this.tabs;
+          const index = tabs.indexOf(current);
+          let next;
+
+          if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+          else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+          else if (event.key === 'Home') next = tabs[0];
+          else if (event.key === 'End') next = tabs[tabs.length - 1];
+          else return;
+
+          event.preventDefault();
+          this.activate(next);
+          next.focus();
+        };
+
+        activate(selected, scroll = true) {
+          for (const tab of this.tabs) {
+            const isSelected = tab === selected;
+            tab.setAttribute('aria-selected', String(isSelected));
+            tab.tabIndex = isSelected ? 0 : -1;
+
+            const panel = document.getElementById(tab.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !isSelected;
+          }
+
+          if (scroll) selected.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+        }
+      }
+
+      customElements.define('fotb-tabs', FotbTabs);
+    }
+
+    /* ---------- Variant chooser (quick add for products with several variants) ----------
+       Plus button opens the panel. Picking a variant writes its id into the hidden
+       "id" input, updates the fly-to-cart image, closes the panel and clicks the real
+       submit button, so the theme's product-form-component does the actual add to cart. */
+    if (!customElements.get('fotb-variant-pick')) {
+      class FotbVariantPick extends HTMLElement {
+        connectedCallback() {
+          this.opener = this.querySelector('[data-fotb-pick-open]');
+          this.panel = this.querySelector('.fotb-card__pick-panel');
+          if (!this.opener || !this.panel) return;
+
+          this.addEventListener('click', this.#onClick);
+          this.addEventListener('keydown', this.#onKeydown);
+          document.addEventListener('click', this.#onDocumentClick);
+          document.addEventListener('fotb:pick-open', this.#onOtherOpen);
+        }
+
+        disconnectedCallback() {
+          this.removeEventListener('click', this.#onClick);
+          this.removeEventListener('keydown', this.#onKeydown);
+          document.removeEventListener('click', this.#onDocumentClick);
+          document.removeEventListener('fotb:pick-open', this.#onOtherOpen);
+        }
+
+        get isOpen() {
+          return Boolean(this.panel) && !this.panel.hidden;
+        }
+
+        open() {
+          document.dispatchEvent(new CustomEvent('fotb:pick-open', { detail: this }));
+          this.panel.hidden = false;
+          this.opener.setAttribute('aria-expanded', 'true');
+          const first = this.panel.querySelector('.fotb-card__pick-option:not(:disabled)');
+          if (first) first.focus({ preventScroll: true });
+        }
+
+        close(returnFocus = false) {
+          if (!this.panel) return;
+          this.panel.hidden = true;
+          this.opener.setAttribute('aria-expanded', 'false');
+          if (returnFocus) this.opener.focus({ preventScroll: true });
+        }
+
+        #onClick = (event) => {
+          if (event.target.closest('[data-fotb-pick-open]')) {
+            this.isOpen ? this.close() : this.open();
+            return;
+          }
+
+          if (event.target.closest('[data-fotb-pick-close]')) {
+            this.close(true);
+            return;
+          }
+
+          const option = event.target.closest('.fotb-card__pick-option');
+          if (option && !option.disabled) this.#choose(option);
+        };
+
+        #onKeydown = (event) => {
+          if (!this.isOpen) return;
+
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            this.close(true);
+            return;
+          }
+
+          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+
+          const options = Array.from(this.panel.querySelectorAll('.fotb-card__pick-option:not(:disabled)'));
+          if (!options.length) return;
+
+          event.preventDefault();
+          const index = options.indexOf(document.activeElement);
+          const next =
+            event.key === 'ArrowDown'
+              ? options[(index + 1) % options.length]
+              : options[(index - 1 + options.length) % options.length];
+          next.focus();
+        };
+
+        #onDocumentClick = (event) => {
+          if (this.isOpen && !this.contains(event.target)) this.close();
+        };
+
+        #onOtherOpen = (event) => {
+          if (event.detail !== this && this.isOpen) this.close();
+        };
+
+        #choose(option) {
+          const input = this.querySelector('input[name="id"]');
+          const container = this.querySelector('add-to-cart-component');
+          const submit = this.querySelector('.fotb-card__pick-submit');
+          if (!input || !submit || submit.disabled) return;
+
+          input.value = option.dataset.variantId;
+          input.disabled = false;
+
+          // fly-to-cart reads this image, so point it at the chosen variant
+          if (container && option.dataset.media) {
+            container.setAttribute('data-product-variant-media', option.dataset.media);
+          }
+
+          this.close(false);
+          submit.click();
+        }
+      }
+
+      customElements.define('fotb-variant-pick', FotbVariantPick);
+    }
+
+    /* ---------- Open cart drawer after add ----------
+       Hooks the real /cart/add request (no guessing at theme events), then clicks the
+       header cart icon. Falls back to the drawer's own open method if the click does nothing.
+       Set DEBUG to false once it works. */
+    if (!window.__fotbCartOpen) {
+      window.__fotbCartOpen = true;
+
+      const DEBUG = true;
+      const log = (...args) => DEBUG && console.log('[fotb cart]', ...args);
+
+      let pending = false;
+      let pendingTimer;
+
+      const drawerIsOpen = () =>
+        Boolean(document.querySelector('cart-drawer-component[open], cart-drawer-component dialog[open]'));
+
+      const openCart = () => {
+        if (drawerIsOpen()) {
+          log('drawer already open, nothing to do');
+          return;
+        }
+
+        const icons = Array.from(document.querySelectorAll('.header-actions__cart-icon'));
+        const icon = icons.find((el) => el.offsetParent !== null) || icons[0];
+        log('cart icon found:', icon || 'NOT FOUND');
+
+        if (icon) (icon.closest('button, a, [role="button"]') || icon).click();
+
+        // If the icon click did not open it, try the drawer's own methods
+        setTimeout(() => {
+          if (drawerIsOpen()) {
+            log('drawer opened');
+            return;
+          }
+
+          const drawer = document.querySelector('cart-drawer-component');
+          log('icon click did not open the drawer. cart-drawer-component:', drawer || 'NOT FOUND');
+          if (!drawer) return;
+
+          if (typeof drawer.open === 'function') drawer.open();
+          else if (typeof drawer.showDialog === 'function') drawer.showDialog();
+          else drawer.querySelector('dialog')?.showModal();
+        }, 400);
+      };
+
+      // Mark "an add from this section is happening" (capture phase, runs before the theme)
+      document.addEventListener(
+        'click',
+        (event) => {
+          const button = event.target.closest('.fotb-card__form button[type="submit"]');
+          if (!button || button.disabled) return;
+
+          log('add button clicked');
+          pending = true;
+          clearTimeout(pendingTimer);
+          pendingTimer = setTimeout(() => {
+            pending = false;
+          }, 8000);
+        },
+        true
+      );
+
+      // Watch the add-to-cart request and open the cart when it succeeds
+      const nativeFetch = window.fetch;
+      window.fetch = function (...args) {
+        const input = args[0];
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const request = nativeFetch.apply(this, args);
+
+        if (pending && /\/cart\/add/.test(url)) {
+          log('cart/add request:', url);
+          request
+            .then((response) => {
+              log('cart/add response status:', response.status);
+              if (response.ok) {
+                pending = false;
+                setTimeout(openCart, 400);
+              }
+            })
+            .catch(() => {});
+        }
+
+        return request;
+      };
+    }
+
+    /* ---------- Wishlist (localStorage) ----------
+       Stores product IDs under "hobby:wishlist".
+       Fires document event "wishlist:change" -> detail: { productId, handle, active, items }
+       Swap this out later if you connect a wishlist app. */
+    if (!customElements.get('wishlist-button')) {
+      const KEY = 'hobby:wishlist';
+
+      const read = () => {
+        try {
+          const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(items) ? items.map(String) : [];
+        } catch (e) {
+          return [];
+        }
+      };
+
+      const write = (items) => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items));
+        } catch (e) {
+          /* storage blocked - state stays in-memory for this page only */
+        }
+      };
+
+      class WishlistButton extends HTMLElement {
+        connectedCallback() {
+          this.button = this.querySelector('button');
+          if (!this.button) return;
+
+          this.button.addEventListener('click', this.#toggle);
+          document.addEventListener('wishlist:change', this.#sync);
+          window.addEventListener('storage', this.#sync);
+          this.#sync();
+        }
+
+        disconnectedCallback() {
+          this.button?.removeEventListener('click', this.#toggle);
+          document.removeEventListener('wishlist:change', this.#sync);
+          window.removeEventListener('storage', this.#sync);
+        }
+
+        #toggle = () => {
+          const id = String(this.dataset.productId);
+          let items = read();
+          const active = !items.includes(id);
+
+          items = active ? [...items, id] : items.filter((item) => item !== id);
+          write(items);
+
+          document.dispatchEvent(
+            new CustomEvent('wishlist:change', {
+              detail: { productId: id, handle: this.dataset.productHandle, active, items },
+            })
+          );
+        };
+
+        #sync = () => {
+          if (!this.button) return;
+          const active = read().includes(String(this.dataset.productId));
+          this.button.setAttribute('aria-pressed', String(active));
+          this.button.setAttribute(
+            'aria-label',
+            active ? this.button.dataset.labelRemove : this.button.dataset.labelAdd
+          );
+        };
+      }
+
+      customElements.define('wishlist-button', WishlistButton);
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Fresh arrivals tabs",
+  "tag": "section",
+  "class": "section-fresh-arrivals",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "02 / Just landed" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Fresh out of the box." },
+    { "type": "text", "id": "subtext", "label": "Subtext", "default": "New additions. New possibilities. Find the next piece of your collection." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop all new arrivals" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "products_per_tab", "label": "Products per tab", "min": 2, "max": 12, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 3, "max": 5, "step": 1, "default": 4 },
+
+    { "type": "header", "content": "Metafields" },
+    {
+      "type": "text",
+      "id": "badge_metafield",
+      "label": "Badge metafield (namespace.key)",
+      "default": "custom.badge",
+      "info": "For a true/false metafield, the default text will appear. For a text metafield, its value will appear in the badge."
+    },
+    { "type": "text", "id": "badge_default_text", "label": "Badge text (for true/false metafields)", "default": "New" },
+    {
+      "type": "text",
+      "id": "label_metafield",
+      "label": "Small label metafield (namespace.key)",
+      "default": "custom.card_label",
+      "info": "Line above the title (e.g. BASEBALL · HOBBY BOX). If empty, the product type will be used."
+    },
+
+    { "type": "header", "content": "Hover effect" },
+    { "type": "range", "id": "hover_speed", "label": "Red border speed (seconds per round)", "min": 1, "max": 6, "step": 0.5, "unit": "s", "default": 2.5 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "heading_color", "label": "Heading / titles", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#6B6B6B" },
+    { "type": "color", "id": "muted_color", "label": "Muted (card border, tab hover)", "default": "#B5B5B5" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#FB0101" },
+    { "type": "color", "id": "tab_bg", "label": "Inactive tab background", "default": "#F5F5F5" },
+
+    { "type": "header", "content": "Spacing - Desktop (2560px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 120 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 120 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Tab text", "default": "All cards" },
+        { "type": "collection", "id": "collection", "label": "Collection" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fresh arrivals tabs",
+      "blocks": [
+        { "type": "tab", "settings": { "title": "All cards" } },
+        { "type": "tab", "settings": { "title": "Sports cards" } },
+        { "type": "tab", "settings": { "title": "Trading card games" } },
+        { "type": "tab", "settings": { "title": "Sealed boxes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

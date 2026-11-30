@@ -1,0 +1,271 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+
+  assign cols = s.columns_desktop
+  if section.blocks.size < cols
+    assign cols = section.blocks.size | at_least: 1
+  endif
+-%}
+
+<style>
+  .fc-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .fc-{{ section.id }} * { box-sizing: border-box; }
+
+  .fc-{{ section.id }} .inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .fc-{{ section.id }} .eyebrow {
+    font-size: clamp(11px, 0.82vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: {{ s.eyebrow_color }};
+    margin: 0 0 clamp(12px, 1.1vw, 28px);
+  }
+
+  .fc-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(26px, 2.46vw, 63px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .fc-{{ section.id }} .sub {
+    font-size: clamp(15px, 1.15vw, 29px);
+    line-height: 1.5;
+    color: {{ s.text_color }};
+    margin: clamp(8px, 0.9vw, 23px) 0 0;
+  }
+
+  .fc-{{ section.id }} .grid {
+    list-style: none;
+    margin: clamp(24px, 2.8vw, 72px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat({{ cols }}, minmax(0, 1fr));
+    grid-template-areas: none;
+    gap: clamp(12px, {{ s.row_gap | divided_by: 14.4 }}vw, {{ s.row_gap | times: 1.78 }}px) clamp(12px, 1.18vw, 30px);
+  }
+
+  .fc-{{ section.id }} .fc-card {
+    background: {{ s.card_bg }};
+    padding: clamp(24px, 2.85vw, 74px) clamp(18px, 1.7vw, 44px) clamp(28px, 3.4vw, 88px);
+    min-height: clamp(0px, {{ s.card_min_height | divided_by: 14.4 }}vw, {{ s.card_min_height | times: 1.78 }}px);
+  }
+
+  .fc-{{ section.id }} .card-icon {
+    display: block;
+    width: clamp(24px, 2.4vw, 62px);
+    height: clamp(24px, 2.4vw, 62px);
+    color: {{ s.icon_color }};
+    margin-bottom: clamp(18px, 1.9vw, 48px);
+  }
+  .fc-{{ section.id }} .card-icon svg,
+  .fc-{{ section.id }} .card-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .fc-{{ section.id }} .card-title {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(17px, 1.42vw, 36px);
+    line-height: 1.25;
+    font-weight: 800;
+    color: {{ s.heading_color }};
+    margin: 0 0 clamp(10px, 1.3vw, 34px);
+  }
+
+  .fc-{{ section.id }} .card-text {
+    font-size: clamp(14px, 1.04vw, 27px);
+    line-height: 1.6;
+    color: {{ s.text_color }};
+    max-width: 34em;
+  }
+  .fc-{{ section.id }} .card-text p { margin: 0; }
+  .fc-{{ section.id }} .card-text p + p { margin-top: 0.8em; }
+  .fc-{{ section.id }} .card-text a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Tablet */
+  @media (max-width: 1024px) and (min-width: 750px) {
+    .fc-{{ section.id }} .grid { grid-template-columns: repeat({{ cols | at_most: 2 }}, minmax(0, 1fr)); }
+    .fc-{{ section.id }} .fc-card { min-height: 0; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .fc-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .fc-{{ section.id }} .grid { grid-template-columns: 1fr; }
+    .fc-{{ section.id }} .fc-card { min-height: 0; }
+  }
+</style>
+
+<div class="fc-{{ section.id }}">
+  <div class="inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="eyebrow">{{ s.eyebrow }}</p>
+    {%- endif -%}
+    {%- if s.heading != blank -%}
+      <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+    {%- endif -%}
+    {%- if s.subtext != blank -%}
+      <p class="sub">{{ s.subtext | newline_to_br }}</p>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="grid">
+        {%- for block in section.blocks -%}
+          <li class="fc-card" {{ block.shopify_attributes }}>
+            {%- if block.settings.custom_icon != blank -%}
+              <span class="card-icon">
+                {{ block.settings.custom_icon | image_url: width: 120 | image_tag: alt: '', loading: 'lazy' }}
+              </span>
+            {%- elsif block.settings.icon != 'none' -%}
+              <span class="card-icon">
+                {% render 'hobby-icon', icon: block.settings.icon %}
+              </span>
+            {%- endif -%}
+            {%- if block.settings.title != blank -%}
+              <h3 class="card-title">{{ block.settings.title }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="card-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Feature cards",
+  "tag": "section",
+  "class": "section-feature-cards",
+  "disabled_on": { "groups": ["*"] },
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "One community. Endless possibilities." },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "The hobby is better together." },
+    { "type": "textarea", "id": "subtext", "label": "Text under heading" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "card_min_height", "label": "Card minimum height (1440px design)", "min": 0, "max": 400, "step": 10, "unit": "px", "default": 250 },
+    { "type": "range", "id": "row_gap", "label": "Space between rows (1440px design)", "min": 8, "max": 60, "step": 2, "unit": "px", "default": 32 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#FB0101" },
+    { "type": "color", "id": "heading_color", "label": "Headings", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#6B6B6B" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#F4F4F2" },
+    { "type": "color", "id": "icon_color", "label": "Icon", "default": "#FB0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 64 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "cards", "label": "Cards" },
+            { "value": "check", "label": "Check" },
+            { "value": "pin", "label": "Location pin" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "arrow", "label": "Arrow" },
+            { "value": "star", "label": "Star" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "shop", "label": "Shop" },
+            { "value": "trophy", "label": "Trophy" },
+            { "value": "box", "label": "Box" },
+            { "value": "protect", "label": "Protected card" },
+            { "value": "format", "label": "Formats" },
+            { "value": "guide", "label": "Guide" },
+            { "value": "calendar", "label": "Calendar" }
+          ],
+          "default": "cards"
+        },
+        { "type": "image_picker", "id": "custom_icon", "label": "Custom icon", "info": "Optional. Replaces the icon above." },
+        { "type": "text", "id": "title", "label": "Title", "default": "Start with curiosity." },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>New to collecting? There's no wrong first question. Discover the hobby one card at a time.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature cards",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "icon": "cards",
+            "title": "Start with curiosity.",
+            "text": "<p>New to collecting? There's no wrong first question. Discover the hobby one card at a time.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "icon": "heart",
+            "title": "Make it your own.",
+            "text": "<p>Pick the teams, players, and TCG worlds that mean something to you. Your collection tells your story.</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "icon": "arrow",
+            "title": "Keep it moving.",
+            "text": "<p>Trade stories, discover new cards, and make room for your next find. There's always more to explore.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

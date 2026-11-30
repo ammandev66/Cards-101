@@ -1,0 +1,375 @@
+{%- liquid
+  assign bg_d = section.settings.bg_desktop
+  assign bg_m = section.settings.bg_mobile
+  assign bg_main = bg_d | default: bg_m
+  assign bg_small = bg_m | default: bg_d
+  assign m_img = section.settings.mobile_image
+  assign pt = section.settings.padding_top
+  assign pb = section.settings.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.6
+  assign pb_vw = pb | divided_by: 25.6
+-%}
+
+<style>
+  .hh-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: {{ section.settings.bg_color }};
+    color: {{ section.settings.heading_color }};
+  }
+  .hh-{{ section.id }} * { box-sizing: border-box; }
+
+  /* Background */
+  .hh-{{ section.id }} .bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+  }
+  .hh-{{ section.id }} .bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+  .hh-{{ section.id }} .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: {{ section.settings.overlay_color }};
+    opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    pointer-events: none;
+  }
+
+  /* Content */
+  .hh-{{ section.id }} .inner {
+    position: relative;
+    z-index: 2;
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* Mobile-only image above the text (hidden on tablet and desktop) */
+  .hh-{{ section.id }} .mobile-img {
+    display: none;
+    position: relative;
+    z-index: 2;
+    margin-top:30px !important;
+  }
+
+  .hh-{{ section.id }} .intro {
+    width: clamp(560px, 40vw, 1100px);
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .hh-{{ section.id }} .eyebrow {
+    font-size: clamp(11px, 0.703vw, 18px);
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 clamp(16px, 0.938vw, 24px);
+  }
+
+  .hh-{{ section.id }} .heading {
+    font-size: clamp(44px, 5.859vw, 150px);
+    line-height: 1.02;
+    font-weight: 900;
+    letter-spacing: -0.017em;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 clamp(20px, 1.25vw, 32px);
+  }
+  .hh-{{ section.id }} .heading .accent { color: {{ section.settings.accent_color }}; display: block; }
+
+  .hh-{{ section.id }} .text {
+    font-size: clamp(16px, 1.016vw, 26px);
+    line-height: 1.55;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 clamp(20px, 1.25vw, 32px);
+  }
+
+  .hh-{{ section.id }} .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(12px, 0.625vw, 16px);
+  }
+
+  .hh-{{ section.id }} .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(12px, 0.625vw, 16px);
+    font-size: clamp(14px, 0.859vw, 22px);
+    font-weight: 700;
+    text-decoration: none;
+    padding: clamp(18px, 1.172vw, 30px) clamp(28px, 1.875vw, 48px);
+    border: 1px solid transparent;
+    transition: opacity .2s ease, background .2s ease, color .2s ease;
+  }
+  .hh-{{ section.id }} .btn svg {
+    width: clamp(18px, 1.094vw, 28px);
+    height: clamp(18px, 1.094vw, 28px);
+    flex-shrink: 0;
+  }
+  .hh-{{ section.id }} .btn-primary {
+    background: {{ section.settings.accent_color }};
+    color: {{ section.settings.btn_primary_text }};
+  }
+  .hh-{{ section.id }} .btn-primary:hover { opacity: .85; }
+  .hh-{{ section.id }} .btn-secondary {
+    background: transparent;
+    color: {{ section.settings.heading_color }};
+    border-color: {{ section.settings.heading_color }};
+  }
+  .hh-{{ section.id }} .btn-secondary:hover {
+    background: {{ section.settings.heading_color }};
+    color: {{ section.settings.bg_color }};
+  }
+
+  /* Badge + caption */
+  .hh-{{ section.id }} .badge {
+    position: absolute;
+    z-index: 3;
+    top: clamp(24px, 6.25vw, 160px);
+    right: clamp(20px, 4.297vw, 110px);
+    background: {{ section.settings.badge_bg }};
+    color: {{ section.settings.badge_text }};
+    font-size: clamp(10px, 0.703vw, 18px);
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: clamp(8px, 0.625vw, 16px) clamp(12px, 1.016vw, 26px);
+    transform: rotate(3deg);
+    white-space: nowrap;
+  }
+
+  .hh-{{ section.id }} .caption {
+    position: absolute;
+    z-index: 3;
+    right: clamp(20px, 4.297vw, 110px);
+    bottom: clamp(14px, 1.25vw, 32px);
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 0.625vw, 16px);
+    font-size: clamp(10px, 0.703vw, 18px);
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+  }
+  .hh-{{ section.id }} .caption::before {
+    content: "";
+    display: block;
+    width: clamp(24px, 2.07vw, 53px);
+    height: 2px;
+    background: {{ section.settings.accent_color }};
+  }
+ @media (max-width: 1200px) {
+    .hh-{{ section.id }} .bg-img {
+    display: block;
+    width: 80%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right;
+    margin-left: auto;
+}
+ }
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .hh-{{ section.id }} .eyebrow { padding-top: 50px; }
+  }
+  @media (max-width: 829px) {
+     .hh-{{ section.id }} .mobile-img {
+      display: block;
+      width: 100%;
+      margin: 0 0 {{ section.settings.mobile_image_gap }}px;
+    }
+    .hh-{{ section.id }} .inner {
+    padding-top: 0px;
+}
+  }
+  /* Mobile */
+  @media (max-width: 749px) {
+    .hh-{{ section.id }} .inner {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    }
+    .hh-{{ section.id }} .mobile-img {
+      display: block;
+      width: 100%;
+      margin: 0 0 {{ section.settings.mobile_image_gap }}px;
+    }
+    .hh-{{ section.id }} .mobile-img img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    /* With an image above, the eyebrow no longer needs the extra top space */
+    .hh-{{ section.id }} .inner.has-mobile-img { padding-top: 0; }
+    .hh-{{ section.id }} .inner.has-mobile-img .eyebrow { padding-top: 0; }
+    .hh-{{ section.id }} .intro { width: 100%; }
+    .hh-{{ section.id }} .heading { font-size: clamp(34px, 11.3vw, 56px); letter-spacing: -1px; }
+    .hh-{{ section.id }} .actions { flex-direction: column; }
+    .hh-{{ section.id }} .btn { width: 100%; }
+    .hh-{{ section.id }} .badge { font-size: 9px; padding: 8px 12px; top: 14px; right: 20px; }
+    .hh-{{ section.id }} .caption { font-size: 9px; right: 20px; bottom: 14px; }
+  }
+</style>
+
+<div class="hh-{{ section.id }}">
+
+  {%- if bg_main != blank -%}
+    <picture class="bg" aria-hidden="true">
+      {%- if bg_small != blank -%}
+        <source
+          media="(max-width: 749px)"
+          srcset="{{ bg_small | image_url: width: 750 }} 750w, {{ bg_small | image_url: width: 1100 }} 1100w"
+          sizes="100vw"
+        >
+      {%- endif -%}
+      {{ bg_main | image_url: width: 2560 | image_tag:
+        class: 'bg-img',
+        alt: '',
+        loading: 'eager',
+        fetchpriority: 'high',
+        sizes: '100vw',
+        widths: '1200, 1600, 2000, 2560'
+      }}
+    </picture>
+    <div class="overlay" aria-hidden="true"></div>
+  {%- endif -%}
+
+  {%- if m_img != blank -%}
+    <div class="mobile-img">
+      {{ m_img | image_url: width: 1100 | image_tag:
+        alt: m_img.alt,
+        loading: 'lazy',
+        sizes: '100vw',
+        widths: '400, 600, 800, 1100'
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="inner{% if m_img != blank %} has-mobile-img{% endif %}">
+
+    <div class="intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      <h1 class="heading">
+        {{ section.settings.heading | newline_to_br }}
+        {%- if section.settings.heading_accent != blank -%}
+          <span class="accent">{{ section.settings.heading_accent }}</span>
+        {%- endif -%}
+      </h1>
+
+      {%- if section.settings.text != blank -%}
+        <p class="text">{{ section.settings.text | newline_to_br }}</p>
+      {%- endif -%}
+
+      <div class="actions">
+        {%- if section.settings.btn1_label != blank -%}
+          <a class="btn btn-primary" {% if section.settings.btn1_link != blank %}href="{{ section.settings.btn1_link }}"{% endif %}>
+            {{ section.settings.btn1_label }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.btn2_label != blank -%}
+          <a class="btn btn-secondary" {% if section.settings.btn2_link != blank %}href="{{ section.settings.btn2_link }}"{% endif %}>
+            {{ section.settings.btn2_label }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.badge != blank -%}
+    <span class="badge">{{ section.settings.badge }}</span>
+  {%- endif -%}
+  {%- if section.settings.caption != blank -%}
+    <span class="caption">{{ section.settings.caption }}</span>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Hobby hero",
+  "tag": "section",
+  "class": "section-hobby-hero",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Image at the top (mobile only)",
+      "info": "Shows above the content on mobile (749px and below). Leave empty to hide."
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_gap",
+      "label": "Space under the image (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Sports cards + TCG. For every collector." },
+    { "type": "textarea", "id": "heading", "label": "Heading (white lines)", "default": "Where the\nhobby" },
+    { "type": "text", "id": "heading_accent", "label": "Heading (red last line)", "default": "Starts." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Your first pack. Your next grail.\nFind your place in the hobby with Cards 101." },
+
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "btn1_label", "label": "Primary button label", "default": "Shop sports cards" },
+    { "type": "url", "id": "btn1_link", "label": "Primary button link" },
+    { "type": "text", "id": "btn2_label", "label": "Secondary button label", "default": "Explore TCG" },
+    { "type": "url", "id": "btn2_link", "label": "Secondary button link" },
+
+    { "type": "header", "content": "Background image" },
+    { "type": "image_picker", "id": "bg_desktop", "label": "Desktop background image" },
+    { "type": "image_picker", "id": "bg_mobile", "label": "Mobile background image", "info": "Khali chora to desktop image mobile par bhi use hogi." },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
+
+    { "type": "header", "content": "Badge & caption" },
+    { "type": "text", "id": "badge", "label": "Badge", "default": "Find your next favorite." },
+    { "type": "text", "id": "caption", "label": "Caption", "default": "Buy. Sell. Trade. Repeat." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background (image na ho to)", "default": "#000000" },
+    { "type": "color", "id": "heading_color", "label": "Heading / titles", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#B5B5B5" },
+    { "type": "color", "id": "accent_color", "label": "Accent (red)", "default": "#FB0101" },
+    { "type": "color", "id": "btn_primary_text", "label": "Primary button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "badge_bg", "label": "Badge background", "default": "#FFFFFF" },
+    { "type": "color", "id": "badge_text", "label": "Badge text", "default": "#000000" },
+
+    { "type": "header", "content": "Spacing - Desktop (2560px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 160 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 200 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "presets": [
+    { "name": "Hobby hero" }
+  ]
+}
+{% endschema %}

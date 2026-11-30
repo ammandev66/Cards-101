@@ -1,0 +1,496 @@
+{%- liquid
+  assign s = section.settings
+
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 25.6
+  assign pb_vw = pb | divided_by: 25.6
+
+  assign gap = s.divider_space
+  assign gap_min = gap | divided_by: 2
+  assign gap_vw = gap | divided_by: 25.6
+
+  assign logo_w = s.logo_width
+  assign logo_min = logo_w | divided_by: 2
+  assign logo_vw = logo_w | divided_by: 25.6
+
+  assign year = 'now' | date: '%Y'
+  assign copyright = s.copyright | replace: '{year}', year
+  assign logo_alt = s.logo.alt | default: shop.name
+  assign cols = section.blocks.size
+
+  assign phone_digits = s.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.'
+  assign hours_lines = s.hours | newline_to_br | split: '<br />'
+-%}
+
+<div
+  class="cft"
+  style="
+    --cft-bg: {{ s.bg_color }};
+    --cft-heading: {{ s.heading_color }};
+    --cft-text: {{ s.text_color }};
+    --cft-col-heading: {{ s.col_heading_color }};
+    --cft-link: {{ s.link_color }};
+    --cft-link-hover: {{ s.link_hover_color }};
+    --cft-divider: {{ s.divider_color }};
+    --cft-bottom: {{ s.bottom_color }};
+    --cft-url: {{ s.url_color }};
+    --cft-cols: {{ cols }};
+    --cft-logo-w: clamp({{ logo_min }}px, {{ logo_vw }}vw, {{ logo_w }}px);
+    --cft-pt: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt }}px);
+    --cft-pb: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb }}px);
+    --cft-gap: clamp({{ gap_min }}px, {{ gap_vw }}vw, {{ gap }}px);
+    --cft-pt-m: {{ s.padding_top_mobile }}px;
+    --cft-pb-m: {{ s.padding_bottom_mobile }}px;
+    --cft-gap-m: {{ s.divider_space_mobile }}px;
+  "
+>
+  <div class="cft__inner">
+
+    <div class="cft__top">
+      <div class="cft__brand">
+        {%- if s.logo != blank -%}
+          <a class="cft__logo" href="{{ routes.root_url }}">
+            {{
+              s.logo
+              | image_url: width: 800
+              | image_tag:
+                alt: logo_alt,
+                loading: 'lazy',
+                widths: '200, 300, 400, 600, 800',
+                sizes: '(min-width: 750px) 16vw, 50vw'
+            }}
+          </a>
+        {%- endif -%}
+
+        {%- if s.tagline != blank -%}
+          <p class="cft__tagline">{{ s.tagline | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if s.description != blank -%}
+          <p class="cft__desc">{{ s.description | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if s.address != blank -%}
+          <p class="cft__address">{{ s.address | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if s.phone != blank or s.email != blank -%}
+          <p class="cft__contact">
+            {%- if s.phone != blank -%}
+              <a class="cft__contact-link" href="tel:{{ phone_digits }}">{{ s.phone }}</a>
+            {%- endif -%}
+            {%- if s.email != blank -%}
+              <a class="cft__contact-link" href="mailto:{{ s.email }}">{{ s.email }}</a>
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+
+        {%- if s.facebook_url != blank or s.instagram_url != blank -%}
+          <ul class="cft__social" role="list">
+            {%- if s.facebook_url != blank -%}
+              <li>
+                <a class="cft__social-link" href="{{ s.facebook_url }}" target="_blank" rel="noopener">
+                  {{ s.facebook_label }}<span class="visually-hidden"> (opens in a new tab)</span>
+                  {% render 'hobby-icon', icon: 'external', stroke: '2.4' %}
+                </a>
+              </li>
+            {%- endif -%}
+            {%- if s.instagram_url != blank -%}
+              <li>
+                <a class="cft__social-link" href="{{ s.instagram_url }}" target="_blank" rel="noopener">
+                  {{ s.instagram_label }}<span class="visually-hidden"> (opens in a new tab)</span>
+                  {% render 'hobby-icon', icon: 'external', stroke: '2.4' %}
+                </a>
+              </li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- for block in section.blocks -%}
+        <div class="cft__col" {{ block.shopify_attributes }}>
+          {%- if block.settings.heading != blank -%}
+            <h2 class="cft__col-heading">{{ block.settings.heading }}</h2>
+          {%- endif -%}
+
+          {%- if block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
+            <ul class="cft__list">
+              {%- for link in block.settings.menu.links -%}
+                <li>
+                  <a class="cft__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if s.hours != blank -%}
+      <div class="cft__hours">
+        {%- if s.hours_label != blank -%}
+          <p class="cft__hours-label">{{ s.hours_label }}</p>
+        {%- endif -%}
+        <ul class="cft__hours-list" role="list">
+          {%- for line in hours_lines -%}
+            {%- assign line_clean = line | strip -%}
+            {%- if line_clean != blank -%}
+              <li>{{ line_clean }}</li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    <div class="cft__divider" role="presentation"></div>
+
+    <div class="cft__bottom">
+      {%- if copyright != blank -%}
+        <p class="cft__copy">{{ copyright }}</p>
+      {%- endif -%}
+
+      {%- if s.legal_menu != blank and s.legal_menu.links.size > 0 -%}
+        <nav class="cft__legal" aria-label="{{ s.legal_menu.title | escape }}">
+          {%- for link in s.legal_menu.links -%}
+            <a class="cft__legal-link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+
+      {%- if s.url_text != blank -%}
+        {%- if s.url_link != blank -%}
+          <a class="cft__url" href="{{ s.url_link }}">{{ s.url_text }}</a>
+        {%- else -%}
+          <span class="cft__url">{{ s.url_text }}</span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .cft {
+    background: var(--cft-bg);
+    color: var(--cft-text);
+  }
+  .cft * { box-sizing: border-box; }
+
+  .cft__inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: var(--cft-pt);
+    padding-bottom: var(--cft-pb);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  /* Top area */
+  .cft__top {
+    display: grid;
+    grid-template-columns: minmax(0, 2.09fr) repeat(var(--cft-cols), minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(24px, 4.45vw, 114px);
+  }
+
+  .cft__logo {
+    display: block;
+    width: var(--cft-logo-w);
+    max-width: 100%;
+    margin: 0 0 clamp(18px, 1.9vw, 49px);
+  }
+  .cft__logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cft__tagline {
+    margin: 0 0 clamp(14px, 1.9vw, 49px);
+    font-size: clamp(18px, 1.6vw, 41px);
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--cft-heading);
+  }
+  .cft__desc {
+    margin: 0;
+    max-width: 30em;
+    font-size: clamp(12px, 0.95vw, 24px);
+    line-height: 1.55;
+    color: var(--cft-text);
+  }
+
+  .cft__address {
+    margin: clamp(14px, 1.4vw, 36px) 0 0;
+    font-size: clamp(14px, 1.13vw, 29px);
+    line-height: 1.45;
+    color: var(--cft-heading);
+  }
+  .cft__contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(8px, 0.9vw, 23px);
+    margin: clamp(12px, 1.1vw, 28px) 0 0;
+  }
+  .cft__contact-link {
+    font-size: clamp(14px, 1.13vw, 29px);
+    line-height: 1.45;
+    color: var(--cft-heading);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .cft__contact-link:hover { color: var(--cft-link-hover) !important; text-decoration: underline; text-underline-offset: 3px; }
+  .cft__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px clamp(18px, 1.6vw, 41px);
+    margin: clamp(14px, 1.3vw, 33px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cft__social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(6px, 0.55vw, 14px);
+    font-size: clamp(13px, 0.98vw, 25px);
+    font-weight: 700;
+    color: var(--cft-heading);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .cft__social-link .hobby-icon {
+    width: 0.75em;
+    height: 0.75em;
+    flex-shrink: 0;
+  }
+  .cft__social-link:hover { color: var(--cft-link-hover); }
+
+  /* Shop hours row */
+  .cft__hours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px clamp(18px, 1.6vw, 41px);
+    margin-top: clamp(24px, 2.4vw, 61px);
+  }
+  .cft__hours-label {
+    margin: 0;
+    font-size: clamp(11px, 0.82vw, 21px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cft-heading);
+  }
+  .cft__hours-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(13px, 1.09vw, 28px);
+    line-height: 1.5;
+    color: var(--cft-text);
+  }
+  .cft__hours-list li { white-space: pre; }
+  .cft__hours-list li + li::before {
+    content: '·';
+    margin-inline: clamp(12px, 1.3vw, 33px);
+  }
+
+  /* Link columns */
+  .cft__col-heading {
+    margin: 0 0 clamp(14px, 1.2vw, 31px);
+    font-size: clamp(9px, 0.73vw, 19px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cft-col-heading);
+  }
+  .cft__list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.1vw, 28px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cft__link,
+  .cft__legal-link {
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .cft__link {
+    font-size: clamp(12px, 0.95vw, 24px);
+    line-height: 1.5;
+    color: var(--cft-link);
+  }
+  .cft__link:hover,
+  .cft__legal-link:hover { color: var(--cft-link-hover); }
+  .cft__link:focus-visible,
+  .cft__legal-link:focus-visible,
+  .cft__url:focus-visible,
+  .cft__logo:focus-visible,
+  .cft__contact-link:focus-visible,
+  .cft__social-link:focus-visible {
+    outline: 2px solid var(--cft-link-hover);
+    outline-offset: 3px;
+  }
+
+  /* Divider */
+  .cft__divider {
+    height: 1px;
+    margin-top: var(--cft-gap);
+    background: var(--cft-divider);
+  }
+
+  /* Bottom bar */
+  .cft__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px clamp(20px, 2vw, 51px);
+    padding-top: var(--cft-gap);
+    font-size: clamp(11px, 0.95vw, 24px);
+    color: var(--cft-bottom);
+  }
+  .cft__copy {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .cft__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px clamp(16px, 1.5vw, 38px);
+  }
+  .cft__legal-link {
+    line-height: 1.5;
+    color: var(--cft-bottom);
+  }
+  .cft__url {
+    font-size: clamp(9px, 0.73vw, 19px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--cft-url);
+  }
+
+  /* Tablet */
+  @media (max-width: 989px) {
+    .cft__top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px 24px;
+    }
+    .cft__brand { grid-column: 1 / -1; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .cft__inner {
+      padding-top: var(--cft-pt-m);
+      padding-bottom: var(--cft-pb-m);
+    }
+    .cft__logo { width: min(var(--cft-logo-w), 60vw); margin-bottom: 20px; }
+    .cft__tagline { font-size: 20px; margin-bottom: 14px; }
+    .cft__desc { font-size: 14px; }
+    .cft__col-heading { font-size: 10px; margin-bottom: 14px; }
+    .cft__list { gap: 12px; }
+    .cft__link { font-size: 14px; }
+    .cft__divider { margin-top: var(--cft-gap-m); }
+    .cft__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: var(--cft-gap-m);
+      font-size: 13px;
+    }
+    .cft__url { font-size: 10px; }
+    .cft__address,
+    .cft__contact-link { font-size: 15px; }
+    .cft__hours { flex-direction: column; gap: 8px; }
+    .cft__hours-list { flex-direction: column; font-size: 14px; }
+    .cft__hours-list li + li::before { content: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer Cards 101",
+  "tag": "footer",
+  "class": "section-footer-cards",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "header", "content": "Brand" },
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Transparent SVG or PNG." },
+    { "type": "range", "id": "logo_width", "label": "Logo width (2560px design value)", "min": 160, "max": 800, "step": 8, "unit": "px", "default": 392 },
+    { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Where the Hobby Starts" },
+    { "type": "textarea", "id": "description", "label": "Description", "info": "Optional. Leave empty to match the current design." },
+
+    { "type": "header", "content": "Contact" },
+    { "type": "textarea", "id": "address", "label": "Address", "default": "6109 Hickory Flat Hwy\nCanton, GA 30115" },
+    { "type": "text", "id": "phone", "label": "Phone", "default": "(770) 704-5813" },
+    { "type": "text", "id": "email", "label": "Email", "default": "info@cards101.com" },
+    { "type": "text", "id": "facebook_label", "label": "Facebook label", "default": "Facebook" },
+    { "type": "url", "id": "facebook_url", "label": "Facebook link" },
+    { "type": "text", "id": "instagram_label", "label": "Instagram label", "default": "Instagram" },
+    { "type": "url", "id": "instagram_url", "label": "Instagram link" },
+
+    { "type": "header", "content": "Shop hours" },
+    { "type": "text", "id": "hours_label", "label": "Label", "default": "Shop hours" },
+    { "type": "textarea", "id": "hours", "label": "Hours", "info": "One entry per line.", "default": "Tue–Sat  11am–7pm\nSun  12pm–6pm\nMon  Closed" },
+
+    { "type": "header", "content": "Bottom bar" },
+    { "type": "text", "id": "copyright", "label": "Copyright", "info": "Use {year} to insert the current year.", "default": "© {year} Cards 101. All rights reserved." },
+    { "type": "link_list", "id": "legal_menu", "label": "Legal menu" },
+    { "type": "text", "id": "url_text", "label": "Right text", "default": "Cards101.com" },
+    { "type": "url", "id": "url_link", "label": "Right text link" },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "heading_color", "label": "Tagline, address and contact", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Description and hours", "default": "#BDBDBD" },
+    { "type": "color", "id": "col_heading_color", "label": "Column headings", "default": "#FFFFFF" },
+    { "type": "color", "id": "link_color", "label": "Links", "default": "#BDBDBD" },
+    { "type": "color", "id": "link_hover_color", "label": "Links hover", "default": "#FFFFFF" },
+    { "type": "color", "id": "divider_color", "label": "Divider", "default": "#6B6B6B" },
+    { "type": "color", "id": "bottom_color", "label": "Bottom bar text", "default": "#BDBDBD" },
+    { "type": "color", "id": "url_color", "label": "Right text", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Spacing - Desktop (2560px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 104 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 8, "unit": "px", "default": 104 },
+    { "type": "range", "id": "divider_space", "label": "Space around divider", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 96 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "divider_space_mobile", "label": "Space around divider (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Link column",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer Cards 101",
+      "blocks": [
+        { "type": "column", "settings": { "heading": "Shop" } },
+        { "type": "column", "settings": { "heading": "Explore" } },
+        { "type": "column", "settings": { "heading": "Need a hand?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

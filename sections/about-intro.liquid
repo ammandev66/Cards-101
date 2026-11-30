@@ -1,0 +1,235 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+-%}
+
+<style>
+  .ai-{{ section.id }} {
+    background: {{ s.bg_color }};
+    color: {{ s.heading_color }};
+  }
+  .ai-{{ section.id }} * { box-sizing: border-box; }
+
+  .ai-{{ section.id }} .inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  /* Top: heading left, body text right */
+  .ai-{{ section.id }} .split {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    align-items: start;
+  }
+
+  .ai-{{ section.id }} .eyebrow {
+    font-size: clamp(11px, 0.82vw, 21px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: {{ s.eyebrow_color }};
+    margin: 0 0 clamp(14px, 1.3vw, 34px);
+  }
+
+  .ai-{{ section.id }} .heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(30px, 3.04vw, 78px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .ai-{{ section.id }} .body {
+    padding-top: clamp(0px, 2.4vw, 62px);
+    font-size: clamp(15px, 1.25vw, 32px);
+    line-height: 1.6;
+    color: {{ s.text_color }};
+  }
+  .ai-{{ section.id }} .body p { margin: 0; }
+  .ai-{{ section.id }} .body p + p { margin-top: clamp(20px, 2.85vw, 74px); }
+  .ai-{{ section.id }} .body a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Feature chips */
+  .ai-{{ section.id }} .chips {
+    list-style: none;
+    margin: clamp(40px, 6vw, 154px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat({{ section.blocks.size | at_least: 1 }}, minmax(0, 1fr));
+    gap: clamp(12px, 2.2vw, 56px);
+  }
+
+  .ai-{{ section.id }} .chip {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.9vw, 48px);
+    min-height: clamp(48px, 4.75vw, 122px);
+    padding: 0 clamp(14px, 1.33vw, 34px);
+    background: {{ s.chip_bg }};
+    font-size: clamp(11px, 0.95vw, 24px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: {{ s.heading_color }};
+  }
+  .ai-{{ section.id }} .chip-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: clamp(16px, 1.52vw, 39px);
+    height: clamp(16px, 1.52vw, 39px);
+    color: {{ s.icon_color }};
+  }
+  .ai-{{ section.id }} .chip-icon svg,
+  .ai-{{ section.id }} .chip-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Tablet */
+  @media (max-width: 1024px) {
+    .ai-{{ section.id }} .split { grid-template-columns: 1fr 1fr; gap: 40px; }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .ai-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+    }
+    .ai-{{ section.id }} .split { grid-template-columns: 1fr; gap: 24px; }
+    .ai-{{ section.id }} .body { padding-top: 0; }
+    .ai-{{ section.id }} .chips { grid-template-columns: 1fr; margin-top: 32px; }
+  }
+</style>
+
+<div class="ai-{{ section.id }}">
+  <div class="inner">
+    <div class="split">
+      <div class="intro">
+        {%- if s.eyebrow != blank -%}
+          <p class="eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="heading">{{ s.heading | newline_to_br }}</h2>
+        {%- endif -%}
+      </div>
+
+      {%- if s.text != blank -%}
+        <div class="body">{{ s.text }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="chips">
+        {%- for block in section.blocks -%}
+          <li class="chip" {{ block.shopify_attributes }}>
+            <span class="chip-icon">
+              {%- if block.settings.custom_icon != blank -%}
+                {{ block.settings.custom_icon | image_url: width: 80 | image_tag: alt: '', loading: 'lazy' }}
+              {%- else -%}
+                {% render 'hobby-icon', icon: block.settings.icon %}
+              {%- endif -%}
+            </span>
+            <span>{{ block.settings.label }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "About intro",
+  "tag": "section",
+  "class": "section-about-intro",
+  "disabled_on": { "groups": ["*"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The Cards 101 way" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Press Enter to start each new line.", "default": "A place for your\nfirst pack.\nAnd your next grail." },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Collecting can start with a favorite team, a player you grew up watching, or a whole new world of trading card games. However you get here, the excitement of finding a card that means something is the same.</p><p><em>Cards 101</em> brings sports cards, TCG, and a local hobby community together. Come to browse, ask a question, or see what the next chapter of your collection could look like.</p>"
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#FB0101" },
+    { "type": "color", "id": "heading_color", "label": "Heading and labels", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#6B6B6B" },
+    { "type": "color", "id": "chip_bg", "label": "Feature background", "default": "#F4F4F2" },
+    { "type": "color", "id": "icon_color", "label": "Icon", "default": "#FB0101" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 80 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "cards", "label": "Cards" },
+            { "value": "check", "label": "Check" },
+            { "value": "pin", "label": "Location pin" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "arrow", "label": "Arrow" },
+            { "value": "star", "label": "Star" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "shop", "label": "Shop" },
+            { "value": "trophy", "label": "Trophy" },
+            { "value": "box", "label": "Box" }
+          ],
+          "default": "cards"
+        },
+        { "type": "image_picker", "id": "custom_icon", "label": "Custom icon", "info": "Optional. Replaces the icon above." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Sports + TCG" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About intro",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "cards", "label": "Sports + TCG" } },
+        { "type": "feature", "settings": { "icon": "check", "label": "Buy. Sell. Trade." } },
+        { "type": "feature", "settings": { "icon": "pin", "label": "Canton, Georgia" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

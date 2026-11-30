@@ -1,0 +1,145 @@
+{%- liquid
+  assign s = block.settings
+  assign product_resource = closest.product
+
+  # Value from the product first (metafield, vendor or type), then the text setting
+  assign eyebrow = ''
+  assign src = s.source | strip
+  if src != blank and product_resource != blank
+    if src == 'vendor'
+      assign eyebrow = product_resource.vendor
+    elsif src == 'type'
+      assign eyebrow = product_resource.type
+    else
+      assign src_parts = src | split: '.'
+      if src_parts.size == 2
+        assign mf = product_resource.metafields[src_parts[0]][src_parts[1]]
+        if mf != blank
+          assign eyebrow = mf | metafield_text
+        endif
+      endif
+    endif
+  endif
+  if eyebrow == blank
+    assign eyebrow = s.text
+  endif
+-%}
+
+{%- if eyebrow != blank -%}
+  <p
+    class="product-eyebrow spacing-style{% if s.uppercase %} product-eyebrow--uppercase{% endif %}"
+    data-block-id="{{ block.id }}"
+    style="
+      {% render 'spacing-style', settings: s %}
+      {% if s.text_color != blank %}color: {{ s.text_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >{{ eyebrow | escape }}</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-eyebrow {
+    display: block;
+    margin: 0;
+    color: #fb0101;
+    font-size: clamp(11px, 0.902vw, 23px);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+  }
+  .product-eyebrow--uppercase {
+    text-transform: uppercase;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product eyebrow",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "source",
+      "label": "Value from product",
+      "default": "custom.eyebrow",
+      "info": "A metafield as namespace.key, or vendor, or type. Leave empty to always use the text below."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Fallback text",
+      "info": "Shown when the product has no value."
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Capital letters",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:settings.text_color",
+      "placeholder": "Default (red)"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product eyebrow",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,184 @@
+{%- liquid
+  assign s = section.settings
+
+  # Desktop spacing values are based on a 1440px design and scale up to 2560px
+  assign pt = s.padding_top
+  assign pb = s.padding_bottom
+  assign pt_min = pt | divided_by: 2
+  assign pb_min = pb | divided_by: 2
+  assign pt_vw = pt | divided_by: 14.4
+  assign pb_vw = pb | divided_by: 14.4
+  assign pt_max = pt | times: 1.78
+  assign pb_max = pb | times: 1.78
+-%}
+
+<style>
+  .ct-{{ section.id }} {
+    background: {{ s.bg_color }};
+  }
+  .ct-{{ section.id }} * { box-sizing: border-box; }
+
+  .ct-{{ section.id }} .inner {
+    max-width: 2560px;
+    margin: 0 auto;
+    padding-top: clamp({{ pt_min }}px, {{ pt_vw }}vw, {{ pt_max }}px);
+    padding-bottom: clamp({{ pb_min }}px, {{ pb_vw }}vw, {{ pb_max }}px);
+    padding-left: clamp(20px, 4.297vw, 110px);
+    padding-right: clamp(20px, 4.297vw, 110px);
+  }
+
+  .ct-{{ section.id }} .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.93vw, 24px);
+  }
+
+  .ct-{{ section.id }} .tab {
+    display: flex;
+    align-items: center;
+    min-width: clamp(120px, 11vw, 282px);
+    min-height: clamp(44px, 2.94vw, 75px);
+    padding: 0 clamp(14px, 0.93vw, 24px);
+    font-size: clamp(14px, 0.93vw, 24px);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    background: {{ s.tab_bg }};
+    color: {{ s.tab_text }};
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .ct-{{ section.id }} .tab:hover {
+    background: {{ s.tab_hover_bg }};
+  }
+  .ct-{{ section.id }} .tab[aria-current="page"] {
+    background: {{ s.active_bg }};
+    color: {{ s.active_text }};
+  }
+  .ct-{{ section.id }} .tab:focus-visible {
+    outline: 2px solid {{ s.active_bg }};
+    outline-offset: 2px;
+  }
+
+  /* Mobile: one swipeable row */
+  @media (max-width: 749px) {
+    .ct-{{ section.id }} .inner {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .ct-{{ section.id }} .list {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-inline: 20px;
+      scroll-padding-inline: 20px;
+    }
+    .ct-{{ section.id }} .list::-webkit-scrollbar { display: none; }
+    .ct-{{ section.id }} .item { flex-shrink: 0; }
+    .ct-{{ section.id }} .tab { min-width: 0; padding: 0 18px; }
+  }
+</style>
+
+{%- if section.blocks.size > 0 -%}
+  <nav class="ct-{{ section.id }}" aria-label="{{ s.nav_label | escape }}">
+    <div class="inner">
+      <ul class="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign tab_url = b.link | default: b.collection.url
+            assign tab_label = b.label | default: b.collection.title
+
+            assign is_active = false
+            if b.collection != blank and collection != blank and b.collection.id == collection.id
+              assign is_active = true
+            elsif b.link != blank and request.path == b.link
+              assign is_active = true
+            endif
+          -%}
+          {%- if tab_label != blank and tab_url != blank -%}
+            <li class="item" {{ block.shopify_attributes }}>
+              <a
+                class="tab"
+                href="{{ tab_url }}"
+                {% if is_active %}aria-current="page"{% endif %}
+              >
+                {{- tab_label | escape -}}
+              </a>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </nav>
+  <script>
+    (() => {
+      const list = document.querySelector('.ct-{{ section.id }} .list');
+      const active = list && list.querySelector('[aria-current="page"]');
+      if (!active || window.innerWidth >= 750) return;
+      const item = active.parentElement;
+      list.scrollLeft = item.offsetLeft - 20;
+    })();
+  </script>
+{%- elsif request.design_mode -%}
+  <p style="padding: 24px clamp(20px, 4.297vw, 110px); margin: 0;">Add a tab block and select a collection.</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collection tabs",
+  "tag": "section",
+  "class": "section-collection-tabs",
+  "enabled_on": { "templates": ["collection", "search", "list-collections"] },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "paragraph", "content": "The tab for the collection being viewed is highlighted automatically." },
+    { "type": "text", "id": "nav_label", "label": "Accessible name", "default": "Card categories", "info": "Read by screen readers. Not shown on the page." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Section background", "default": "#FFFFFF" },
+    { "type": "color", "id": "tab_bg", "label": "Tab background", "default": "#F4F4F2" },
+    { "type": "color", "id": "tab_hover_bg", "label": "Tab background (hover)", "default": "#E8E8E5" },
+    { "type": "color", "id": "tab_text", "label": "Tab text", "default": "#000000" },
+    { "type": "color", "id": "active_bg", "label": "Active tab background", "default": "#FB0101" },
+    { "type": "color", "id": "active_text", "label": "Active tab text", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Spacing - Desktop (1440px design values)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 36 },
+
+    { "type": "header", "content": "Spacing - Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 20 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Label", "info": "Leave empty to use the collection title." },
+        { "type": "url", "id": "link", "label": "Custom link", "info": "Optional. Overrides the collection link." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection tabs",
+      "blocks": [
+        { "type": "tab", "settings": { "label": "All cards" } },
+        { "type": "tab", "settings": { "label": "Baseball" } },
+        { "type": "tab", "settings": { "label": "Basketball" } },
+        { "type": "tab", "settings": { "label": "Football" } },
+        { "type": "tab", "settings": { "label": "Pokémon" } },
+        { "type": "tab", "settings": { "label": "More TCG" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

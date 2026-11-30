@@ -1,0 +1,299 @@
+{%- liquid
+  assign uid = section.id
+  assign form_id = 'ComingSoonForm-' | append: uid
+-%}
+
+<div class="cs cs-{{ uid }}" aria-labelledby="cs-heading-{{ uid }}">
+  <div class="cs__inner">
+    <div class="cs__panel cs__panel--info">
+      {%- if section.settings.logo != blank -%}
+        <div class="cs__logo">
+          {{ section.settings.logo | image_url: width: 400 | image_tag: loading: 'eager', alt: shop.name, widths: '200, 300, 400', sizes: '200px' }}
+        </div>
+      {%- endif -%}
+
+      <h1 id="cs-heading-{{ uid }}" class="cs__heading">{{ section.settings.heading }}</h1>
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="cs__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+
+      {%- assign hours = section.blocks | where: 'type', 'hours' -%}
+      {%- if hours.size > 0 -%}
+        <h2 class="cs__title">{{ section.settings.hours_title }}</h2>
+        <dl class="cs__hours">
+          {%- for block in hours -%}
+            <div class="cs__hours-row" {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.day }}</dt>
+              <dd>{{ block.settings.time }}</dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+    </div>
+
+    <div class="cs__panel cs__panel--action">
+      {%- if section.settings.address != blank -%}
+        <h2 class="cs__title cs__title--dark">{{ section.settings.address_title }}</h2>
+        <address class="cs__address">
+          {{ section.settings.address | newline_to_br }}
+        </address>
+        {%- if section.settings.map_link != blank -%}
+          <a class="cs__link" href="{{ section.settings.map_link }}" target="_blank" rel="noopener">
+            {{ section.settings.map_label }}
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+
+      <h2 class="cs__title cs__title--dark cs__title--spaced">{{ section.settings.form_title }}</h2>
+      {%- if section.settings.form_text != blank -%}
+        <p class="cs__text">{{ section.settings.form_text }}</p>
+      {%- endif -%}
+
+      {%- form 'customer', id: form_id, class: 'cs__form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter, coming-soon">
+
+        {%- if form.posted_successfully? -%}
+          <p class="cs__message cs__message--ok" role="status">{{ section.settings.success_message }}</p>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="cs__message cs__message--error" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        {%- unless form.posted_successfully? -%}
+          <div class="cs__field">
+            <label for="{{ form_id }}-name">Name</label>
+            <input id="{{ form_id }}-name" type="text" name="contact[first_name]" autocomplete="given-name">
+          </div>
+          <div class="cs__field">
+            <label for="{{ form_id }}-email">Email</label>
+            <input
+              id="{{ form_id }}-email"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              required
+              placeholder="you@example.com"
+            >
+          </div>
+          {%- if section.settings.show_phone -%}
+            <div class="cs__field">
+              <label for="{{ form_id }}-phone">Phone (optional)</label>
+              <input id="{{ form_id }}-phone" type="tel" name="contact[note]" autocomplete="tel">
+            </div>
+          {%- endif -%}
+          <button type="submit" class="cs__button">{{ section.settings.button_label }}</button>
+        {%- endunless -%}
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+
+{% style %}
+  .cs-{{ uid }} {
+    --cs-red: {{ section.settings.red }};
+    --cs-white: {{ section.settings.white }};
+    --cs-ink: {{ section.settings.ink }};
+    background: var(--cs-white);
+    color: var(--cs-ink);
+    min-height: {{ section.settings.min_height }}vh;
+    display: flex;
+  }
+  .cs-{{ uid }} .cs__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .cs-{{ uid }} .cs__panel {
+    padding: clamp(32px, 6vw, 96px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .cs-{{ uid }} .cs__panel--info {
+    background: var(--cs-red);
+    color: var(--cs-white);
+  }
+  .cs-{{ uid }} .cs__logo { max-width: 200px; margin-bottom: 40px; }
+  .cs-{{ uid }} .cs__logo img { width: 100%; height: auto; display: block; }
+  .cs-{{ uid }} .cs__heading {
+    font-size: clamp(2.75rem, 7vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+    color: inherit;
+  }
+  .cs-{{ uid }} .cs__sub {
+    font-size: 1.125rem;
+    max-width: 38ch;
+    margin: 0 0 48px;
+    opacity: 0.92;
+  }
+  .cs-{{ uid }} .cs__title {
+    font-size: 1.25rem;
+    margin: 0 0 16px;
+    color: inherit;
+  }
+  .cs-{{ uid }} .cs__title--dark { color: var(--cs-red); }
+  .cs-{{ uid }} .cs__title--spaced { margin-top: 48px; }
+  .cs-{{ uid }} .cs__hours { margin: 0; max-width: 420px; }
+  .cs-{{ uid }} .cs__hours-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .cs-{{ uid }} .cs__hours-row dt { font-weight: 600; }
+  .cs-{{ uid }} .cs__hours-row dd { margin: 0; text-align: right; }
+  .cs-{{ uid }} .cs__address {
+    font-style: normal;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .cs-{{ uid }} .cs__link {
+    color: var(--cs-red);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cs-{{ uid }} .cs__text { margin: 0 0 20px; max-width: 44ch; }
+  .cs-{{ uid }} .cs__form { max-width: 440px; }
+  .cs-{{ uid }} .cs__field { margin-bottom: 16px; }
+  .cs-{{ uid }} .cs__field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .cs-{{ uid }} .cs__field input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--cs-ink);
+    border-radius: 0;
+    background: var(--cs-white);
+    color: var(--cs-ink);
+    font: inherit;
+  }
+  .cs-{{ uid }} .cs__field input:focus-visible,
+  .cs-{{ uid }} .cs__button:focus-visible,
+  .cs-{{ uid }} .cs__link:focus-visible {
+    outline: 3px solid var(--cs-red);
+    outline-offset: 2px;
+  }
+  .cs-{{ uid }} .cs__button {
+    width: 100%;
+    padding: 16px 24px;
+    border: 2px solid var(--cs-red);
+    border-radius: 0;
+    background: var(--cs-red);
+    color: var(--cs-white);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .cs-{{ uid }} .cs__button:hover {
+    background: var(--cs-white);
+    color: var(--cs-red);
+  }
+  .cs-{{ uid }} .cs__message { padding: 14px 16px; margin-bottom: 16px; font-weight: 600; }
+  .cs-{{ uid }} .cs__message--ok { background: var(--cs-red); color: var(--cs-white); }
+  .cs-{{ uid }} .cs__message--error { border: 2px solid var(--cs-red); color: var(--cs-red); }
+
+  @media (max-width: 800px) {
+    .cs-{{ uid }} .cs__inner { grid-template-columns: 1fr; }
+    .cs-{{ uid }} .cs__panel { padding: 40px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-{{ uid }} .cs__button { transition: none; }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Coming Soon",
+  "tag": "section",
+  "class": "section-coming-soon",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "image_picker", "id": "logo", "label": "Logo (optional)" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Coming soon" },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Our store is almost ready. Visit us in person or sign up and we'll tell you the moment we launch."
+    },
+
+    { "type": "header", "content": "Hours of operation" },
+    { "type": "text", "id": "hours_title", "label": "Title", "default": "Hours of operation" },
+
+    { "type": "header", "content": "Address" },
+    { "type": "text", "id": "address_title", "label": "Title", "default": "Find us" },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "Address",
+      "default": "123 Main Street\nCity, State 00000"
+    },
+    { "type": "url", "id": "map_link", "label": "Google Maps link" },
+    { "type": "text", "id": "map_label", "label": "Map link label", "default": "Get directions" },
+
+    { "type": "header", "content": "Signup form" },
+    { "type": "text", "id": "form_title", "label": "Title", "default": "Get launch updates" },
+    {
+      "type": "textarea",
+      "id": "form_text",
+      "label": "Text",
+      "default": "Leave your details and we'll email you when we open."
+    },
+    { "type": "checkbox", "id": "show_phone", "label": "Show phone field", "default": false },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Notify me" },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thanks for signing up! We'll be in touch soon."
+    },
+
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "red", "label": "Red", "default": "#C8102E" },
+    { "type": "color", "id": "white", "label": "White", "default": "#FFFFFF" },
+    { "type": "color", "id": "ink", "label": "Text color", "default": "#1A1A1A" },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Minimum height (vh)",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "default": 100
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hours",
+      "name": "Hours row",
+      "settings": [
+        { "type": "text", "id": "day", "label": "Day(s)", "default": "Monday - Friday" },
+        { "type": "text", "id": "time", "label": "Time", "default": "9:00 AM - 6:00 PM" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Coming Soon",
+      "blocks": [
+        { "type": "hours", "settings": { "day": "Monday - Friday", "time": "9:00 AM - 6:00 PM" } },
+        { "type": "hours", "settings": { "day": "Saturday", "time": "10:00 AM - 4:00 PM" } },
+        { "type": "hours", "settings": { "day": "Sunday", "time": "Closed" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

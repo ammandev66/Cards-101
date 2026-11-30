@@ -1,0 +1,229 @@
+{%- liquid
+  assign s = block.settings
+  assign product_resource = closest.product
+
+  assign separator = s.separator | default: '/'
+  if separator == '.'
+    assign separator = '·'
+  endif
+  assign count = 0
+  assign seen = '|'
+-%}
+
+{%- capture items_html -%}
+  {%- for n in (1..3) -%}
+    {%- liquid
+      assign src_key = 'source_' | append: n
+      assign fb_key = 'fallback_' | append: n
+      assign src = s[src_key] | strip
+      assign value = ''
+
+      if src != blank and product_resource != blank
+        if src == 'vendor'
+          assign value = product_resource.vendor
+        elsif src == 'type'
+          assign value = product_resource.type
+        else
+          assign src_parts = src | split: '.'
+          if src_parts.size == 2
+            assign mf = product_resource.metafields[src_parts[0]][src_parts[1]]
+            if mf != blank
+              assign value = mf | metafield_text
+            endif
+          endif
+        endif
+      endif
+
+      if value == blank
+        assign value = s[fb_key]
+      endif
+
+      assign value = value | strip
+      assign value_key = value | downcase | replace: 'é', 'e'
+      assign value_key_wrapped = '|' | append: value_key | append: '|'
+    -%}
+    {%- if value != blank and seen contains value_key_wrapped -%}
+      {%- comment -%} Same value already shown (ignores capitals and the accent), so skip it {%- endcomment -%}
+    {%- elsif value != blank -%}
+      {%- if count > 0 -%}
+        <span class="product-meta__sep" aria-hidden="true">{{ separator | escape }}</span>
+      {%- endif -%}
+      <span class="product-meta__item">{{ value | escape }}</span>
+      {%- assign count = count | plus: 1 -%}
+      {%- assign seen = seen | append: value_key | append: '|' -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count == 0 and request.design_mode -%}
+  {%- capture items_html -%}
+    <span class="product-meta__item">Baseball</span><span class="product-meta__sep" aria-hidden="true">{{ separator | escape }}</span><span class="product-meta__item">2026</span><span class="product-meta__sep" aria-hidden="true">{{ separator | escape }}</span><span class="product-meta__item">Topps</span>
+  {%- endcapture -%}
+  {%- assign count = 3 -%}
+{%- endif -%}
+
+{%- if count > 0 -%}
+  <p
+    class="product-meta spacing-style{% if s.uppercase %} product-meta--uppercase{% endif %}"
+    data-block-id="{{ block.id }}"
+    style="
+      {% render 'spacing-style', settings: s %}
+      {% if s.text_color != blank %}color: {{ s.text_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >{{ items_html }}</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    color: #6e6e6e;
+    font-size: clamp(11px, 0.902vw, 23px);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+  }
+  .product-meta--uppercase {
+    text-transform: uppercase;
+  }
+  .product-meta__sep {
+    margin: 0 .9em;
+    font-weight: 400;
+    /* opacity: .5; */
+    font-size: 24px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product meta line",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Item 1"
+    },
+    {
+      "type": "text",
+      "id": "source_1",
+      "label": "Value from product",
+      "info": "Type vendor, type, or a metafield as namespace.key (example: custom.sport).",
+      "default": "custom.sport"
+    },
+    {
+      "type": "text",
+      "id": "fallback_1",
+      "label": "Fallback text"
+    },
+    {
+      "type": "header",
+      "content": "Item 2"
+    },
+    {
+      "type": "text",
+      "id": "source_2",
+      "label": "Value from product",
+      "default": "custom.year"
+    },
+    {
+      "type": "text",
+      "id": "fallback_2",
+      "label": "Fallback text"
+    },
+    {
+      "type": "header",
+      "content": "Item 3"
+    },
+    {
+      "type": "text",
+      "id": "source_3",
+      "label": "Value from product",
+      "default": "vendor"
+    },
+    {
+      "type": "text",
+      "id": "fallback_3",
+      "label": "Fallback text"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator",
+      "default": "/"
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Capital letters",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:settings.text_color",
+      "placeholder": "Default (gray)"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product meta line",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

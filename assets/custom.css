@@ -1,0 +1,96 @@
+
+@media screen and (min-width: 1400px) {
+    .product-information__grid:not(.product-information__grid--half,.product-information--media-none).product-information--media-left {
+        grid-template-columns: 1fr 0.7fr;
+        padding: 0px 53px;
+        gap:20px;
+    }
+}
+@media screen and (min-width: 2500px) {
+.product-information__grid:not(.product-information__grid--half,.product-information--media-none).product-information--media-left {
+    grid-template-columns: 1fr .9fr;
+    gap: 20px;
+    max-width: 2550px;
+    padding: 0 30px;
+    width: 100%;
+    margin: auto;
+}
+}
+#header-component[data-cart-count-style=inline] .header-actions__cart-icon  .cart-bubble__text-count {
+    background: #fb0101;
+    color: #fff;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 13px;
+    display: flex !important;
+    justify-content: center;
+
+    align-items: center;
+}
+
+.shopify-policy__container{
+    max-width: 119ch !important;
+
+}
+.shopify-policy__container .h1{
+    max-width: 119ch !important;
+
+}
+@media (max-width:550px) {
+
+   .shopify-policy__container h1{
+         font-size: 26px;
+    margin-bottom: 30px;
+   }
+   .shopify-policy__container h2{
+         font-size: 21px;
+   }
+}
+.custom_class_des_shot {
+  font-size: clamp(10px, calc(1.333vw), 34px);
+  color:#6e6e6e ;
+  font-weight: 300;
+}
+.accelerated-checkout-block button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 1.032vw, 26.3px);
+  width: 100%;
+  min-height: clamp(48px, 3.794vw, 96.7px);
+  padding: 0 clamp(16px, 1.484vw, 37.8px);
+  background: transparent;
+  color: black;
+  font-size: clamp(14px, 1.161vw, 29.6px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: start;
+  border: 1px solid #0000006b;
+  border-radius: 0px;
+  box-shadow: none;
+}
+.header__columns.spacing-style{
+    max-width: 2560px;
+    width: 100%;
+    margin: 0 auto;
+    /* padding-top: clamp(36px, 5.0vw, 128.16px); */
+    /* padding-bottom: clamp(36px, 5.0vw, 128.16px); */
+    padding-left: clamp(20px, 4.297vw, 100px);
+    padding-right: clamp(20px, 4.297vw, 100px);
+}
+
+body .cart-bubble__text {
+     position: relative !important;
+    left: -27px !important;
+    top: -7px !important;
+}
+@media (max-width:789px) {
+.menu-drawer__menu-item  {
+        font-size: 20px;
+}
+.menu-drawer__list-item--flat {
+    margin-bottom: 0px !important;
+
+}
+}

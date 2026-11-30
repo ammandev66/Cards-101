@@ -1,0 +1,651 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hobby_hero_HLPJjK": {
+      "type": "hobby-hero",
+      "custom_css": [
+        "@media (max-width: 992px) {.bg-img {display: none; }}"
+      ],
+      "name": "Hobby hero",
+      "settings": {
+        "eyebrow": "Sports cards + TCG. For every collector.",
+        "heading": "Where the\nhobby",
+        "heading_accent": "Starts.",
+        "text": "Sports cards, Pokémon and more, right here in Canton.\nFrom your first pack to your next grail, we’ve got you.",
+        "btn1_label": "Shop sports cards",
+        "btn1_link": "shopify://collections/sports-cards",
+        "btn2_label": "Explore TCG",
+        "btn2_link": "shopify://collections/pokemon-tcg",
+        "bg_desktop": "shopify://shop_images/Hero_1.png",
+        "overlay_color": "#000000",
+        "overlay_opacity": 0,
+        "badge": "",
+        "caption": "",
+        "bg_color": "#000000",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "accent_color": "#fb0101",
+        "btn_primary_text": "#ffffff",
+        "badge_bg": "#ffffff",
+        "badge_text": "#000000",
+        "padding_top": 208,
+        "padding_bottom": 200,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "hobby_features_XN9Nek": {
+      "type": "hobby-features",
+      "blocks": {
+        "feature_7pnexG": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopify://shop_images/cards.svg",
+            "title": "Sports + TCG",
+            "text": "Find your kind of collectible"
+          }
+        },
+        "feature_K9jyRU": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopify://shop_images/spark.svg",
+            "title": "Beginners welcome",
+            "text": "Every collection starts somewhere"
+          }
+        },
+        "feature_yRbtW8": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopify://shop_images/check.svg",
+            "title": "Free evaluations",
+            "text": "One card or your whole collection"
+          }
+        },
+        "feature_QPTt6h": {
+          "type": "feature",
+          "settings": {
+            "icon": "shopify://shop_images/pin.svg",
+            "title": "Shop in Canton, GA",
+            "text": "Meet your local hobby community"
+          }
+        }
+      },
+      "block_order": [
+        "feature_7pnexG",
+        "feature_K9jyRU",
+        "feature_yRbtW8",
+        "feature_QPTt6h"
+      ],
+      "name": "Hobby features",
+      "settings": {
+        "bar_bg": "#111111",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "accent_color": "#fb0101",
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 24
+      }
+    },
+    "first_you_lane_rjEADR": {
+      "type": "first-you-lane",
+      "blocks": {
+        "category_f8PaQF": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/6ad34dbff953f181050e32dd2c1aadbd0cd2a4ac.png",
+            "icon": "shopify://shop_images/baseball.svg",
+            "label": "Baseball",
+            "link": "shopify://collections/baseball"
+          }
+        },
+        "category_qLzwL7": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/5b91856fe83d5688f5ee5bb2fa51403495b97fb3.jpg",
+            "icon": "shopify://shop_images/basketball.svg",
+            "label": "Basketball",
+            "link": "shopify://collections/basketball"
+          }
+        },
+        "category_Lm4rAU": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/a37fd81e89264353fbedc991a7df27e8052028c8.png",
+            "icon": "shopify://shop_images/football.svg",
+            "label": "Football",
+            "link": "shopify://collections/football"
+          }
+        },
+        "category_Wy9zwh": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/75d575844ef24118635a5a6b014cbfae9ecaafe6.png",
+            "icon": "shopify://shop_images/soccer.svg",
+            "label": "Soccer",
+            "link": "shopify://collections/soccer"
+          }
+        },
+        "category_ktcmTX": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/c21c88cfac3e8408fe295665cc02c908ad580f53.png",
+            "icon": "shopify://shop_images/tcg.svg",
+            "label": "Pokémon",
+            "link": "shopify://collections/pokemon"
+          }
+        },
+        "category_8hyEaC": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/1f4f4d2a90717f7736004c097e73f5b4dcddea05.png",
+            "icon": "shopify://shop_images/cards_c015dcee-627d-4c93-afd0-ec2867647bcf.svg",
+            "label": "All TCG",
+            "link": "shopify://collections/all-tcg"
+          }
+        }
+      },
+      "block_order": [
+        "category_f8PaQF",
+        "category_qLzwL7",
+        "category_Lm4rAU",
+        "category_Wy9zwh",
+        "category_ktcmTX",
+        "category_8hyEaC"
+      ],
+      "name": "Find your lane",
+      "settings": {
+        "eyebrow": "Find your lane",
+        "heading": "A whole world of hobby.",
+        "columns": 6,
+        "image_ratio": "5 / 3",
+        "bg_color": "#f5f5f3",
+        "heading_color": "#111111",
+        "accent_color": "#fb0101",
+        "card_bg": "#000000",
+        "label_bg": "#fb0101",
+        "label_color": "#ffffff",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "fresh_arrivals_tabs_tzYHMj": {
+      "type": "fresh-arrivals-tabs",
+      "blocks": {
+        "tab_Vh6Thj": {
+          "type": "tab",
+          "settings": {
+            "title": "All cards",
+            "collection": "all-cards"
+          }
+        },
+        "tab_FCeK37": {
+          "type": "tab",
+          "settings": {
+            "title": "Sports cards",
+            "collection": "frontpage"
+          }
+        },
+        "tab_4YpAFa": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "title": "Trading card games",
+            "collection": ""
+          }
+        },
+        "tab_dhq3Jw": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "title": "Sealed boxes",
+            "collection": ""
+          }
+        }
+      },
+      "block_order": [
+        "tab_Vh6Thj",
+        "tab_FCeK37",
+        "tab_4YpAFa",
+        "tab_dhq3Jw"
+      ],
+      "name": "Fresh arrivals tabs",
+      "settings": {
+        "eyebrow": "JUST LANDED",
+        "heading": "Fresh out of the box.",
+        "subtext": "New additions. New possibilities. Find the next piece of your collection.",
+        "link_label": "Shop all new arrivals",
+        "link_url": "shopify://collections/new-arrivals",
+        "products_per_tab": 12,
+        "columns": 4,
+        "badge_metafield": "custom.badge",
+        "badge_default_text": "New",
+        "label_metafield": "custom.card_label",
+        "hover_speed": 2.5,
+        "bg_color": "#ffffff",
+        "heading_color": "#000000",
+        "text_color": "#6b6b6b",
+        "muted_color": "#b5b5b5",
+        "accent_color": "#fb0101",
+        "tab_bg": "#f5f5f5",
+        "padding_top": 120,
+        "padding_bottom": 120,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "next_up_preorders_6LqzEP": {
+      "type": "next-up-preorders",
+      "blocks": {
+        "release_8Dri9A": {
+          "type": "release",
+          "settings": {
+            "product": "test-pre-order-product",
+            "date": "",
+            "tag": "Pre-order"
+          }
+        },
+        "release_pUrYei": {
+          "type": "release",
+          "settings": {
+            "product": "test-product",
+            "date": "Oct 23",
+            "tag": "Pre-order"
+          }
+        }
+      },
+      "block_order": [
+        "release_8Dri9A",
+        "release_pUrYei"
+      ],
+      "name": "Pre-order cards",
+      "settings": {
+        "eyebrow": "ON DECK",
+        "heading": "Next up.\nGet in early.",
+        "text": "Keep an eye on the next wave of releases.\nYour next favorite could be just around the corner.",
+        "btn_label": "Explore pre-orders",
+        "btn_link": "shopify://collections/pre-order",
+        "card_link_label": "View release",
+        "date_metafield": "custom.release_date",
+        "label_metafield": "custom.card_label",
+        "hover_speed": 2.5,
+        "bg_color": "#000000",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "accent_color": "#fb0101",
+        "btn_text_color": "#ffffff",
+        "card_bg": "#ffffff",
+        "card_text": "#000000",
+        "card_muted": "#6b6b6b",
+        "padding_top": 120,
+        "padding_bottom": 120,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "release_calendar_c101": {
+      "type": "text-with-buttons",
+      "blocks": {
+        "button_cal": {
+          "type": "button",
+          "settings": {
+            "label": "View release calendar",
+            "link": "",
+            "style": "dark",
+            "new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "button_cal"
+      ],
+      "disabled": true,
+      "name": "Release calendar",
+      "settings": {
+        "eyebrow": "Release calendar",
+        "heading": "Make room for what's next.",
+        "text": "Upcoming sports releases, TCG prereleases, and events at the shop. Mark your calendar.",
+        "icon": "calendar",
+        "custom_icon": "shopify://shop_images/calendar.svg",
+        "right_width": 26,
+        "vertical_align": "start",
+        "heading_size": 35,
+        "bg_color": "#f5f5f3",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "accent_color": "#fb0101",
+        "icon_color": "#fb0101",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "sell_your_cards_kGh9WQ": {
+      "type": "sell-your-cards",
+      "blocks": {
+        "check_iAzrTN": {
+          "type": "check",
+          "settings": {
+            "text": "Free evaluations"
+          }
+        },
+        "check_aWqKQQ": {
+          "type": "check",
+          "settings": {
+            "text": "Cash or store credit"
+          }
+        }
+      },
+      "block_order": [
+        "check_iAzrTN",
+        "check_aWqKQQ"
+      ],
+      "name": "Sell your cards",
+      "settings": {
+        "card_heading_text": "Buy.\nSell.\nTrade.",
+        "card_caption_text": "Keep the hobby moving.",
+        "icon": "shopify://shop_images/Official_Cards_101_brand_mark.png",
+        "icon_width": 38,
+        "icon_right": -6,
+        "icon_bottom": 10,
+        "icon_opacity": 100,
+        "eyebrow": "YOUR COLLECTION HAS A NEXT CHAPTER",
+        "heading": "Got cards?\nLet’s talk.",
+        "text": "One card or a whole collection. Bring in your sports cards and TCG for a free evaluation, and see what’s next.",
+        "btn_label": "Get a free evaluation",
+        "btn_link": "shopify://pages/free-evaluation",
+        "bg_color": "#f5f5f3",
+        "heading_color": "#000000",
+        "text_color": "#6e6e6e",
+        "accent_color": "#fb0101",
+        "btn_bg": "#000000",
+        "btn_text": "#ffffff",
+        "card_bg": "#fb0101",
+        "card_heading": "#ffffff",
+        "card_caption": "#000000",
+        "padding_top": 112,
+        "padding_bottom": 96,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "every_collector_EJjAYD": {
+      "type": "every-collector",
+      "blocks": {
+        "step_rMAAM6": {
+          "type": "step",
+          "settings": {
+            "icon": "guide",
+            "title": "Find your thing",
+            "description": "A favorite team, a player, or a whole new Pokémon & TCG world. Start with what you love."
+          }
+        },
+        "step_8GtHPD": {
+          "type": "step",
+          "settings": {
+            "icon": "format",
+            "title": "Choose your format",
+         "description": "Explore sports cards, Pokémon cards, sealed packs, and hobby boxes. Discover the different ways to collect."
+          }
+        },
+        "step_C6NaHJ": {
+          "type": "step",
+          "settings": {
+            "icon": "protect",
+            "title": "Protect your cards",
+            "description": "Sleeves, top loaders, and the right storage help keep your favorites ready for their next chapter."
+          }
+        }
+      },
+      "block_order": [
+        "step_rMAAM6",
+        "step_8GtHPD",
+        "step_C6NaHJ"
+      ],
+      "name": "Every collector",
+      "settings": {
+        "eyebrow": "The 101",
+        "heading": "Every collector starts somewhere.",
+        "text": "Your first pack, your next grail, or a fresh start. A little know-how makes the hobby more fun.",
+        "btn_label": "Explore collector FAQs",
+        "btn_link": "#",
+        "btn2_label": "Meet your hometown shop",
+        "btn2_link": "",
+        "bg_color": "#ffffff",
+        "card_bg": "#f4f4f2",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "accent_color": "#fb0101",
+        "icon_color": "#fb0101",
+        "btn_bg": "#000000",
+        "btn_text": "#ffffff",
+        "btn2_bg": "#f4f4f2",
+        "btn2_text": "#000000",
+        "padding_top": 64,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "visit_shop_c101": {
+      "type": "visit-shop",
+      "blocks": {
+        "hours_1": {
+          "type": "hours",
+          "settings": {
+            "days": "Tuesday–Saturday",
+            "time": "11am–7pm"
+          }
+        },
+        "hours_2": {
+          "type": "hours",
+          "settings": {
+            "days": "Sunday",
+            "time": "12pm–6pm"
+          }
+        },
+        "hours_3": {
+          "type": "hours",
+          "settings": {
+            "days": "Monday",
+            "time": "Closed"
+          }
+        }
+      },
+      "block_order": [
+        "hours_1",
+        "hours_2",
+        "hours_3"
+      ],
+      "name": "Come by the shop",
+      "settings": {
+        "eyebrow": "Come by the shop",
+        "heading": "Your people. Your card shop.",
+       "text": "Trade nights and release-day excitement. Beginners and families always welcome.",
+        "image": "shopify://shop_images/image.png",
+        "placeholder_title": "Exterior shop photo",
+        "placeholder_text": "Professional shop photography",
+        "image_width": 49,
+        "image_ratio": "8 / 5",
+        "city": "Canton, GA",
+        "address": "6109 Hickory Flat Hwy\nCanton, GA 30115",
+        "hours_label": "Shop hours",
+        "phone": "(770) 704-5813",
+        "email": "info@cards101.com",
+        "btn_label": "Get directions",
+        "btn_link": "",
+        "bg_color": "#000000",
+        "eyebrow_color": "#ffffff",
+        "heading_color": "#ffffff",
+        "text_color": "#b5b5b5",
+        "placeholder_bg": "#f4f4f2",
+        "btn_bg": "#ffffff",
+        "btn_text": "#000000",
+        "accent_color": "#fb0101",
+        "padding_top": 72,
+        "padding_bottom": 64,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "good_question_afTAVD": {
+      "type": "good-question",
+      "blocks": {
+        "question_WLkQaq": {
+          "type": "question",
+          "settings": {
+            "question": "Do you buy cards and collections?",
+            "answer": "<p>Yes. Bring one card or a whole collection to Cards 101 for a free evaluation. We buy sports cards and TCG, with cash or store credit options.</p>"
+          }
+        },
+        "question_kKX8Md": {
+          "type": "question",
+          "settings": {
+            "question": "I'm new to collecting. Where should I start?",
+            "answer": "<p>Start with a sport, player, or trading card game you love and set a budget that works for you. Our team can help you explore your options and find your first cards.</p>"
+          }
+        },
+        "question_r4BVLN": {
+          "type": "question",
+          "settings": {
+            "question": "What is the difference between a hobby box and a single?",
+            "answer": "<p>A hobby box contains multiple packs of cards, giving you the excitement of discovering what’s inside. A single is one specific card you buy to add exactly what you want to your collection.</p>"
+          }
+        },
+        "question_Wp6pLr": {
+          "type": "question",
+          "settings": {
+            "question": "Can I visit Cards 101 in person?",
+            "answer": "<p>Yes, stop by Cards 101 to explore the shop and talk cards with our team. Check our location and opening hours before your visit.</p>"
+          }
+        },
+        "question_NDFmNM": {
+          "type": "question",
+          "settings": {
+            "question": "Do you buy cards and collections?",
+            "answer": "<p>Yes, bring in a single card or an entire collection for a free evaluation. We buy sports cards and trading card game cards, with cash or store credit options available.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question_WLkQaq",
+        "question_kKX8Md",
+        "question_r4BVLN",
+        "question_Wp6pLr",
+        "question_NDFmNM"
+      ],
+      "name": "Good questions (FAQ)",
+      "settings": {
+        "eyebrow": "GOOD QUESTIONS",
+        "heading": "Let's clear\na few things up.",
+        "text": "Getting started or coming back to the hobby?\nThere's always something new to discover.",
+        "first_open": true,
+        "single_open": true,
+        "bg_color": "#ffffff",
+        "open_bg": "#f3f3f1",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "accent_color": "#e10600",
+        "divider_color": "#e6e6e6",
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "social_links_c101": {
+      "type": "text-with-buttons",
+      "blocks": {
+        "button_ig": {
+          "type": "button",
+          "settings": {
+            "label": "Follow on Instagram",
+            "link": "https://www.instagram.com/shopcards101/",
+            "style": "dark",
+            "new_tab": true
+          }
+        },
+        "button_fb": {
+          "type": "button",
+          "settings": {
+            "label": "Find us on Facebook",
+            "link": "https://www.facebook.com/ShopCards101/",
+            "style": "dark",
+            "new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "button_ig",
+        "button_fb"
+      ],
+      "name": "The hobby keeps going",
+      "settings": {
+        "eyebrow": "The hobby keeps going",
+        "heading": "Stay in the loop.\nJoin the conversation.",
+        "text": "New arrivals, big pulls, and what's happening in the shop. Follow Cards 101 on Facebook and Instagram.",
+        "icon": "none",
+        "right_width": 37,
+        "vertical_align": "start",
+        "heading_size": 39,
+        "bg_color": "#f5f5f3",
+        "heading_color": "#111111",
+        "text_color": "#6b6b6b",
+        "accent_color": "#fb0101",
+        "icon_color": "#fb0101",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "hobby_loop_LhdWa3": {
+      "type": "hobby-loop",
+      "name": "Hobby loop (newsletter)",
+      "settings": {
+        "eyebrow": "Stay in the hobby loop",
+        "heading": "Good cards.\nGreat mail.",
+        "text": "New arrivals, shop news, and events. Straight to your inbox.",
+        "placeholder": "Enter your email address",
+        "btn_label": "Count me in",
+        "disclaimer": "By subscribing, you agree to receive marketing emails. Unsubscribe anytime.",
+        "success_message": "You're in. Watch your inbox for good cards and great mail.",
+        "bg_color": "#fb0101",
+        "text_color": "{{ settings.color_palette.background }}",
+        "field_bg": "#ffffff",
+        "btn_bg": "#000000",
+        "btn_text": "#ffffff",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "hobby_hero_HLPJjK",
+    "hobby_features_XN9Nek",
+    "first_you_lane_rjEADR",
+    "fresh_arrivals_tabs_tzYHMj",
+    "next_up_preorders_6LqzEP",
+    "release_calendar_c101",
+    "sell_your_cards_kGh9WQ",
+    "every_collector_EJjAYD",
+    "visit_shop_c101",
+    "good_question_afTAVD",
+    "social_links_c101",
+    "hobby_loop_LhdWa3"
+  ]
+}
